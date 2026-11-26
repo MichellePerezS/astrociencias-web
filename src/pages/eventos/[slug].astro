@@ -1,0 +1,331 @@
+---
+// Página de un evento: portada, fecha y hora (de Ecuador), modalidad y lugar,
+// descripción y botones «Inscribirme» y/o «Unirme en línea».
+// Si el evento ya terminó, los botones se cambian por un aviso; se decide al
+// compilar y otra vez en el navegador (src/scripts/vigencia.ts).
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { MODALIDADES, cuando, esProximo, finDe, inicioDe, todosLosEventos, type Evento } from "../../lib/eventos";
+
+export async function getStaticPaths() {
+  const eventos = await todosLosEventos();
+  return eventos.map((evento) => ({ params: { slug: evento.id }, props: { evento } }));
+}
+
+interface Props {
+  evento: Evento;
+}
+
+const { evento } = Astro.props;
+const { titulo, modalidad, ciudad, lugar, enlaceEnLinea, inscripcion, area, portada, portadaAlt, resumen } =
+  evento.data;
+const { Content } = await render(evento);
+const { fecha, horas } = cuando(evento);
+const proximo = esProximo(evento);
+const presencial = modalidad !== "en-linea";
+const sitio = [ciudad, lugar].filter(Boolean).join(" · ");
+const enLinea = modalidad !== "presencial" && enlaceEnLinea;
+---
+
+<Base title={titulo} description={resumen}>
+  <article class="contenedor evento" data-evento-fin={finDe(evento).toISOString()}>
+    <a href="/eventos" class="volver">← Volver a eventos</a>
+
+    <div class:list={["fila", { "con-portada": portada }]}>
+      {
+        portada && (
+          <div class="portada">
+            <img src={portada} alt={portadaAlt ?? ""} />
+          </div>
+        )
+      }
+
+      <div class="texto">
+        <header class="cabecera">
+          <p class="etiqueta">// {area}</p>
+          <h1>{titulo}</h1>
+          <p class="resumen">{resumen}</p>
+        </header>
+
+        <dl class="datos">
+          <div>
+            <dt>Fecha</dt>
+            <dd><time datetime={inicioDe(evento).toISOString()}>{fecha}</time></dd>
+          </div>
+          <div>
+            <dt>Hora</dt>
+            <dd>{horas} <span class="zona">(hora de Ecuador)</span></dd>
+          </div>
+          <div>
+            <dt>Modalidad</dt>
+            <dd>{MODALIDADES[modalidad]}</dd>
+          </div>
+          {
+            presencial && sitio && (
+              <div>
+                <dt>Lugar</dt>
+                <dd>{sitio}</dd>
+              </div>
+            )
+          }
+        </dl>
+
+        {
+          (inscripcion || enLinea) && (
+            <div class="acciones" data-solo="proximo" hidden={!proximo}>
+              {inscripcion && (
+                <a href={inscripcion} class="boton boton-principal" target="_blank" rel="noopener noreferrer">
+                  Inscribirme<span aria-hidden="true">{" ↗"}</span>
+                  <span class="oculto"> (se abre en una pestaña nueva)</span>
+                </a>
+              )}
+              {enLinea && (
+                <a
+                  href={enlaceEnLinea}
+                  class:list={["boton", inscripcion ? "boton-secundario" : "boton-principal"]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Unirme en línea<span aria-hidden="true">{" ↗"}</span>
+                  <span class="oculto"> (se abre en una pestaña nueva)</span>
+                </a>
+              )}
+            </div>
+          )
+        }
+        <p class="aviso" data-solo="pasado" hidden={proximo}>Este evento ya terminó.</p>
+
+        {
+          evento.body?.trim() && (
+            <div class="prosa">
+              <Content />
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </article>
+</Base>
+
+<script>
+  import "../../scripts/vigencia";
+</script>
+
+<style>
+  .evento {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-block: 48px var(--space-24);
+  }
+
+  .volver {
+    align-self: flex-start;
+    font-family: var(--font-titulos);
+    font-weight: 500;
+    font-size: 15px;
+    padding: 6px 0;
+  }
+
+  /* Con portada: imagen a la izquierda en escritorio, arriba en móvil. */
+  .fila {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6) var(--space-12);
+    align-items: start;
+  }
+
+  @media (min-width: 860px) {
+    .fila.con-portada {
+      grid-template-columns: 5fr 7fr;
+    }
+
+    .portada {
+      position: sticky;
+      top: 24px;
+    }
+  }
+
+  .portada img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--linea);
+    border-radius: var(--radius-md);
+    background: var(--cosmos-3);
+  }
+
+  .texto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+    max-width: 720px;
+  }
+
+  .cabecera {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .cabecera p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: clamp(32px, 4.5vw, 48px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    overflow-wrap: break-word;
+  }
+
+  .resumen {
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--texto-suave);
+  }
+
+  /* Ficha del evento, como un panel de datos. */
+  .datos {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    background: var(--cosmos-2);
+    border: 1px solid var(--linea);
+    border-radius: var(--radius-md);
+  }
+
+  .datos > div {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 18px;
+  }
+
+  .datos > div + div {
+    border-top: 1px solid var(--linea);
+  }
+
+  dt {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dorado);
+    padding-top: 3px;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 17px;
+    color: var(--texto);
+  }
+
+  dd::first-letter {
+    text-transform: uppercase;
+  }
+
+  .zona {
+    color: var(--texto-suave);
+  }
+
+  @media (max-width: 480px) {
+    .datos > div {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (max-width: 640px) {
+    .acciones .boton {
+      flex: 1 1 100%;
+      text-align: center;
+    }
+  }
+
+  .aviso {
+    margin: 0;
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--dorado);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+  }
+
+  /* Descripción de Keystatic. */
+  .prosa {
+    border-top: 1px solid var(--linea);
+    padding-top: var(--space-6);
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--texto-suave);
+  }
+
+  .prosa > :global(* + *) {
+    margin-top: 1em;
+  }
+
+  .prosa :global(h2),
+  .prosa :global(h3) {
+    color: var(--texto);
+    font-weight: 600;
+    line-height: 1.25;
+    margin-top: 1.6em;
+  }
+
+  .prosa :global(h2) {
+    font-size: 24px;
+  }
+
+  .prosa :global(h3) {
+    font-size: 20px;
+  }
+
+  .prosa :global(strong) {
+    color: var(--texto);
+  }
+
+  .prosa :global(ul),
+  .prosa :global(ol) {
+    padding-left: 1.3em;
+  }
+
+  .prosa :global(li + li) {
+    margin-top: 0.4em;
+  }
+
+  .prosa :global(li::marker) {
+    color: var(--azul);
+  }
+
+  .prosa :global(blockquote) {
+    margin-inline: 0;
+    padding-left: 1em;
+    border-left: 3px solid var(--dorado);
+    color: var(--texto);
+  }
+
+  .oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>

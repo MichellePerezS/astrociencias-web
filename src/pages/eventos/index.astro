@@ -1,0 +1,122 @@
+---
+// Eventos escritos a mano en Keystatic (colección «Eventos»).
+// Próximos (el más cercano primero) y pasados (el más reciente primero). Se
+// decide al compilar y otra vez en el navegador (src/scripts/vigencia.ts):
+// la web se publica pocas veces y un evento no debe seguir como «próximo»
+// después de terminar.
+import Base from "../../layouts/Base.astro";
+import TarjetaEvento from "../../components/TarjetaEvento.astro";
+import { pasados, proximos, todosLosEventos } from "../../lib/eventos";
+
+const eventos = await todosLosEventos();
+const ahora = new Date();
+const listaProximos = proximos(eventos, ahora);
+const listaPasados = pasados(eventos, ahora);
+---
+
+<Base title="Eventos" description="Próximos eventos y eventos pasados de AstroCiencias Ecuador.">
+  <section class="contenedor encabezado">
+    <p class="etiqueta">// Eventos</p>
+    <h1>Eventos</h1>
+    <p class="entradilla">
+      Observaciones, charlas y actividades de AstroCiencias Ecuador. Todas las horas están en hora de Ecuador.
+    </p>
+  </section>
+
+  <section class="contenedor bloque" aria-labelledby="proximos-titulo">
+    <h2 id="proximos-titulo">Próximos eventos</h2>
+    <ul class="lista" data-lista="proximos" hidden={listaProximos.length === 0}>
+      {listaProximos.map((e) => <TarjetaEvento evento={e} pasado={false} />)}
+    </ul>
+    <p class="vacio" data-vacio="proximos" hidden={listaProximos.length > 0}>
+      No hay eventos programados por ahora.
+    </p>
+  </section>
+
+  <section
+    class="contenedor bloque pasados"
+    aria-labelledby="pasados-titulo"
+    data-seccion="pasados"
+    hidden={listaPasados.length === 0}
+  >
+    <h2 id="pasados-titulo">Eventos pasados</h2>
+    <ul class="lista" data-lista="pasados" hidden={listaPasados.length === 0}>
+      {listaPasados.map((e) => <TarjetaEvento evento={e} pasado={true} />)}
+    </ul>
+    <p class="vacio" data-vacio="pasados" hidden={listaPasados.length > 0}>Aún no hay eventos pasados.</p>
+  </section>
+</Base>
+
+<script>
+  import "../../scripts/vigencia";
+</script>
+
+<style>
+  /* Cabecera como en las demás páginas interiores. */
+  .encabezado {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-block: 72px var(--space-12);
+  }
+
+  h1 {
+    font-size: clamp(36px, 5vw, 52px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    max-width: 760px;
+  }
+
+  .entradilla {
+    font-size: 19px;
+    color: var(--texto-suave);
+    max-width: 620px;
+  }
+
+  .bloque {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-bottom: var(--space-12);
+  }
+
+  .pasados {
+    padding-bottom: var(--space-24);
+  }
+
+  /* Si no hay pasados, el espacio final lo pone la sección de próximos. */
+  .bloque:has(+ .pasados[hidden]) {
+    padding-bottom: var(--space-24);
+  }
+
+  h2 {
+    font-weight: 600;
+    font-size: clamp(22px, 3vw, 26px);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  /* Una columna en móvil y tableta; dos en escritorio. */
+  .lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 900px) {
+    .lista {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .vacio {
+    margin: 0;
+    padding: 20px;
+    border: 1px dashed var(--linea-fuerte);
+    border-radius: var(--radius-md);
+    color: var(--texto-suave);
+  }
+</style>

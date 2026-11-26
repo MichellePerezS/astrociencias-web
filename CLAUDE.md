@@ -13,14 +13,22 @@ Web y blog de AstroCiencias Ecuador, asociación de divulgación de astronomía 
 - `src/styles/global.css`: variables de color, tipografía, espacios y botones. Usa siempre estas variables, no colores sueltos.
 - `src/layouts/Base.astro`: estructura común (cabecera, pie, fuentes, metadatos).
 - `src/components/`: Header, Footer y una pieza por sección de la portada.
+- Cabecera (`src/components/Header.astro`): en escritorio (≥ 1024 px), rejilla `1fr auto 1fr` con logo, navegación en el centro real y «Colabora» a la derecha. Por debajo, logo y botón de menú (`aria-controls`, `aria-expanded`, «Abrir menú»/«Cerrar menú») con un panel a todo el ancho; se cierra con Esc, al pulsar un enlace y al pasar a escritorio. Sin JavaScript el botón queda `hidden` y los enlaces se ven en la cabecera; un script inline justo después de la cabecera activa el modo menú (`con-menu`) antes de pintar.
+- `global.css` tiene `[hidden] { display: none !important; }`: `hidden` oculta siempre, aunque el elemento tenga su propio `display`.
 - `src/pages/index.astro`: portada.
 - `src/content/blog/`: un `.md` por artículo; esquema en `src/content.config.ts`.
 - `src/content/autores/`: un `.yaml` por autor; los artículos lo citan en `autor` por su nombre de archivo.
 - `src/content/revista/`: un `.md` por número de la revista Astro&Ciencias (colección «Revista Astro&Ciencias» en Keystatic): número, título, periodo, fecha, portada (`public/images/revista/`), enlace al PDF (Google Drive o la web de la revista; los PDF no se suben al repositorio) y el texto de qué trae el número. Funciones en `src/lib/revista.ts`: orden (la más reciente por fecha es la «Edición vigente») y extracto (primer párrafo del texto).
   - Página de cada número: `/recursos/revista/<slug>` (`src/pages/recursos/revista/[slug].astro`), con botón «Leer la revista» en una pestaña nueva.
   - En `/recursos`, sección «Revista Astro&Ciencias» con las portadas (solo si hay números). En la franja de la portada, la revista muestra la portada del último número y enlaza a su página.
+- `src/content/eventos/`: un `.md` por evento, escrito a mano en Keystatic (colección «Eventos», en «Contenido»): título, inicio y fin opcional, modalidad (`presencial`, `en-linea`, `hibrido`), ciudad y lugar, enlace en línea, inscripción, área, portada (`public/images/eventos/`), resumen y descripción.
+  - Horas en hora de Ecuador (America/Guayaquil, UTC−5, sin horario de verano) y se muestran como «hora de Ecuador». Keystatic las guarda con una «Z» que NO es UTC (`2026-12-13T20:00:00.000Z` = 20:00 en Ecuador); el esquema las reduce a «2026-12-13T20:00» (`src/lib/hora-ecuador.ts`) y `instante()` da el momento real. Lógica y formatos en `src/lib/eventos.ts`.
+  - Un evento es «próximo» hasta que termina (`fin`, o inicio + 2 h si no tiene).
+  - `/eventos`: «Próximos eventos» (el más cercano primero) y «Eventos pasados» (el más reciente primero). `/eventos/<slug>`: ficha con fecha, hora, modalidad y lugar; botones «Inscribirme» (si hay inscripción) y «Unirme en línea» (en línea o híbrido con enlace); si ya terminó, «Este evento ya terminó» en lugar de los botones.
+  - Se publica pocas veces (créditos de Netlify), así que próximo/pasado se decide al compilar Y en el navegador: `src/scripts/vigencia.ts` reordena `/eventos`, cambia los botones de la ficha y elige el «Destacado» de la portada con la hora actual. Usa atributos `data-*` documentados en el script; si cambias esas páginas, consérvalos.
+  - El calendario astronómico automático no va aquí (es parte del TFG).
 - `src/content/areas.ts`: lista única de áreas, compartida por el esquema, Keystatic y los formularios.
-- Páginas: `/blog`, `/blog/[slug]`, `/autores`, `/quienes-somos`, `/recursos`, `/recursos/revista/[slug]`, `/colabora`, `/colabora/escribe` (y su `/gracias`).
+- Páginas: `/blog`, `/blog/[slug]`, `/autores`, `/quienes-somos`, `/eventos`, `/eventos/[slug]`, `/recursos`, `/recursos/revista/[slug]`, `/colabora`, `/colabora/escribe` (y su `/gracias`).
 - Páginas de texto editables en Keystatic (grupo «Páginas»): un singleton por página, guardado en `src/content/paginas/<página>.yaml`, con su propia colección y el mismo esquema en `src/content.config.ts` (`quienesSomos`, `colabora`). En los campos de varias líneas, una línea en blanco separa párrafos. Correo y WhatsApp vienen de `src/content/contacto.ts`, compartido con el pie.
   - `/quienes-somos`: cabecera con datos destacados (solo datos reales), introducción, historia + misión + enfoque, presencia nacional (equipos con estado «Equipo activo» o «En planificación»), qué hacemos, liderazgo y coordinación (personas con foto opcional en `public/images/equipo/`; sin foto, iniciales) y llamada final con dos botones. Todo, incluidas las listas y los enlaces de los botones, se edita en Keystatic.
   - `/colabora`: tres tarjetas. Voluntariado (botón `mailto:` con asunto), colaboraciones (visitas a escuelas, colegios o universidades y otras propuestas, con botón `mailto:`) y donaciones («Próximamente», sin enlace). El botón «Colabora» de la cabecera lleva aquí.
@@ -54,7 +62,7 @@ Web y blog de AstroCiencias Ecuador, asociación de divulgación de astronomía 
   - Prueba e2e del flujo de revisión y publicación: `npm run test:e2e` (`tests/e2e/`). Usa Chrome instalado (o `CHROME_PATH`) con `playwright-core` y sustitutos locales de Identity (autora y editora) y de la API de GitHub (repositorio en memoria); nunca escribe en el repositorio real. Arranca y para su propio `astro dev`, así que antes hay que parar el que esté en marcha (`npx astro dev stop`). Restaura `.netlify/blobs-serve` al acabar. Si cambias el flujo o los textos de la interfaz que comprueba, actualízala.
   - Correos de Identity: se usan los de por defecto (las plantillas propias exigen el plan Pro de Netlify). Enlazan a la portada con `#invite_token`, `#recovery_token` o `#confirmation_token`; un script mínimo en `Base.astro` redirige a `/escribir/entrar` conservando el hash, y esa página procesa los tres tokens. No quites ese script de Base.
   - En local, `IDENTITY_URL` apunta a la Identity del sitio publicado y `PUBLIC_IDENTITY_URL=/identidad-dev`, un proxy de Vite (solo en `astro dev`, en `astro.config.mjs`) que reenvía a ella para evitar el error de CORS. En producción `PUBLIC_IDENTITY_URL` no se define y se usa `/.netlify/identity`.
-- `public/`: escudo.png y logotipo-blanco.png; Keystatic guarda las imágenes en `public/images/blog/`, `public/images/autores/` y `public/images/revista/`.
+- `public/`: escudo.png y logotipo-blanco.png; Keystatic guarda las imágenes en `public/images/blog/`, `public/images/autores/`, `public/images/eventos/` y `public/images/revista/`.
 
 ## Diseño
 - Estilo científico y tecnológico, tipo panel de observatorio: fondo azul noche, cuadrícula técnica sutil, órbitas y etiquetas en monoespaciada.
@@ -65,8 +73,8 @@ Web y blog de AstroCiencias Ecuador, asociación de divulgación de astronomía 
 
 ## Portada (orden de secciones)
 Portada simplificada:
-1. «Destacado» (`src/components/Destacado.astro`): una tarjeta grande con imagen, título, resumen y botón. Lo decide `obtenerDestacado()` en `src/lib/destacado.ts`: el próximo evento si existe (`proximoEvento()`, que aún devuelve null porque no hay fuente de eventos) y, si no, el último artículo publicado. El componente solo recibe el tipo `Destacado`, así que para los eventos basta con implementar `proximoEvento()`.
-2. Últimos artículos del blog (`UltimosArticulos.astro`): los tres más recientes sin repetir el del destacado (prop `excluir`).
+1. «Destacado» (`src/components/Destacado.astro`): una tarjeta grande con imagen, título, resumen y botón: el próximo evento si lo hay («// Próximo evento») y, si no, el último artículo publicado. `candidatosDestacado()` (`src/lib/destacado.ts`) da hasta 5 próximos eventos más el último artículo; la portada los incluye todos (ocultos menos el primero) y `src/scripts/vigencia.ts` muestra el primero que no ha terminado.
+2. Últimos artículos del blog (`UltimosArticulos.astro`): los tres más recientes sin repetir el del destacado. Incluye un cuarto oculto para que el script pueda cambiar cuál se excluye.
 3. Franja compacta «Escucha, mira y lee» (`FranjaRecursos.astro`): podcast, radio, charlas en YouTube y revista (portada y enlace del último número, o «Próximamente» si no hay ninguno), con enlace a `/recursos`.
 4. Banda final «Colabora» (`BandaColabora.astro`), a todo el ancho: una línea, una frase y el botón «Quiero colaborar» a `/colabora`.
 5. Pie con contacto (correo y WhatsApp) y redes: Instagram, Facebook, TikTok, YouTube, LinkedIn, X.
@@ -80,5 +88,5 @@ Los recursos tienen su propia página, `/recursos`; en la portada solo va la fra
 - Excepción: los mensajes de commit se escriben en inglés.
 - Nunca ejecutes `git add`, `git commit` ni `git push`: Michelle lo hace ella misma. Al terminar un cambio, enumera los archivos modificados y propón un mensaje de commit breve en inglés.
 - No inventes datos de la asociación: usa marcadores entre corchetes, como [Texto de presentación].
-- El calendario de eventos calculado automáticamente queda FUERA de esta web: es parte del TFG de Michelle y se conectará más adelante mediante una API. Aquí los eventos se escriben a mano.
+- El calendario de eventos calculado automáticamente queda FUERA de esta web: es parte del TFG de Michelle y se conectará más adelante mediante una API. Aquí los eventos se escriben a mano (colección «Eventos»).
 - Al migrar desde Blogger, conserva las URL antiguas con redirecciones en Netlify.

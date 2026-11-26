@@ -145,3 +145,9 @@ a:hover {
   color: var(--texto);
   border-color: var(--dorado);
 }
+
+/* `hidden` siempre oculta, aunque el elemento tenga su propio `display`
+   (lo usan los scripts que deciden en el navegador qué eventos son próximos). */
+[hidden] {
+  display: none !important;
+}

@@ -2,6 +2,7 @@ import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { AREAS } from "./content/areas";
+import { horaLocal } from "./lib/hora-ecuador";
 
 // Este esquema debe coincidir con keystatic.config.ts.
 // Los campos opcionales aceptan null porque Keystatic guarda así los campos vacíos.
@@ -49,6 +50,32 @@ const revista = defineCollection({
     portada: z.string(),
     portadaAlt: z.string().nullish(),
     enlace: z.string().url(),
+  }),
+});
+
+// Eventos escritos a mano (igual que en keystatic.config.ts). Las horas son de
+// Ecuador; Keystatic las guarda con una «Z» que no significa UTC (ver
+// src/lib/eventos.ts): aquí se reducen a «2026-12-13T20:00».
+const horaEcuador = z
+  .union([z.string(), z.date()])
+  .transform(horaLocal)
+  .refine((v) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v), "Fecha y hora no válidas");
+
+const eventos = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/eventos" }),
+  schema: z.object({
+    titulo: z.string(),
+    inicio: horaEcuador,
+    fin: horaEcuador.nullish(),
+    modalidad: z.enum(["presencial", "en-linea", "hibrido"]),
+    ciudad: z.string().nullish(),
+    lugar: z.string().nullish(),
+    enlaceEnLinea: z.string().url().nullish(),
+    inscripcion: z.string().url().nullish(),
+    area: z.enum(AREAS),
+    portada: z.string().nullish(),
+    portadaAlt: z.string().nullish(),
+    resumen: z.string(),
   }),
 });
 
@@ -131,4 +158,4 @@ const colabora = defineCollection({
   }),
 });
 
-export const collections = { blog, autores, revista, quienesSomos, colabora };
+export const collections = { blog, autores, revista, eventos, quienesSomos, colabora };

@@ -5,21 +5,26 @@ import type { Destacado } from "../lib/destacado";
 
 interface Props {
   destacado: Destacado;
+  /** Para que los id sean únicos si la portada incluye varios candidatos. */
+  clave?: string;
+  /** Candidato oculto al cargar: su imagen solo se descarga si llega a mostrarse. */
+  diferida?: boolean;
 }
 
-const { destacado } = Astro.props;
+const { destacado, clave = "destacado", diferida = false } = Astro.props;
+const idTitulo = `${clave}-titulo`;
 const { tipo, categoria, meta, titulo, resumen, imagen, imagenAlt, boton } = destacado;
 const etiqueta = tipo === "evento" ? "Próximo evento" : "Destacado";
 ---
 
-<section class="contenedor destacado" aria-labelledby="destacado-titulo">
+<section class="contenedor destacado" aria-labelledby={idTitulo}>
   <p class="etiqueta">// {etiqueta}</p>
 
   <article class="tarjeta">
     <div class="imagen">
       {
         imagen ? (
-          <img src={imagen} alt={imagenAlt ?? ""} />
+          <img src={imagen} alt={imagenAlt ?? ""} loading={diferida ? "lazy" : undefined} />
         ) : (
           <svg aria-hidden="true" viewBox="0 0 240 240">
             <circle cx="120" cy="120" r="100" fill="none" stroke="var(--linea-fuerte)" stroke-width="2" stroke-dasharray="3 7" />
@@ -33,7 +38,7 @@ const etiqueta = tipo === "evento" ? "Próximo evento" : "Destacado";
 
     <div class="cuerpo">
       <span class="categoria">{categoria}</span>
-      <h2 id="destacado-titulo">{titulo}</h2>
+      <h2 id={idTitulo}>{titulo}</h2>
       <p class="resumen">{resumen}</p>
       <p class="meta">
         {meta.map((m, i) => (i === 0 ? <span>{m}</span> : <span><span aria-hidden="true">·</span> {m}</span>))}

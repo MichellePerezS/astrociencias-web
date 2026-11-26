@@ -37,7 +37,7 @@ export default config({
 
   ui: {
     brand: { name: "AstroCiencias Ecuador" },
-    navigation: { Contenido: ["blog", "autores", "revista"], Páginas: ["quienesSomos", "colabora"] },
+    navigation: { Contenido: ["blog", "autores", "eventos", "revista"], Páginas: ["quienesSomos", "colabora"] },
   },
 
   collections: {
@@ -129,6 +129,83 @@ export default config({
           publicPath: "/images/autores/",
         }),
         enlace: fields.url({ label: "Web o red social (opcional)" }),
+      },
+    }),
+
+    // Eventos escritos a mano (el calendario astronómico automático va aparte).
+    // Esquema igual que la colección `eventos` de src/content.config.ts.
+    eventos: collection({
+      label: "Eventos",
+      slugField: "titulo",
+      path: "src/content/eventos/*",
+      format: { contentField: "contenido" },
+      entryLayout: "content",
+      columns: ["titulo", "inicio"],
+      previewUrl: "/eventos/{slug}",
+      schema: {
+        titulo: fields.slug({
+          name: { label: "Título" },
+          slug: {
+            label: "Dirección (URL)",
+            description: "Se genera a partir del título. No la cambies una vez publicado.",
+          },
+        }),
+        inicio: fields.datetime({
+          label: "Inicio (hora de Ecuador)",
+          description: "Fecha y hora de inicio, en hora de Ecuador.",
+          validation: { isRequired: true },
+        }),
+        fin: fields.datetime({
+          label: "Fin (opcional, hora de Ecuador)",
+          description: "Si lo dejas vacío, el evento pasa a «Eventos pasados» 2 horas después del inicio.",
+        }),
+        modalidad: fields.select({
+          label: "Modalidad",
+          options: [
+            { label: "Presencial", value: "presencial" },
+            { label: "En línea", value: "en-linea" },
+            { label: "Híbrido", value: "hibrido" },
+          ],
+          defaultValue: "presencial",
+        }),
+        ciudad: fields.text({ label: "Ciudad (presencial o híbrido)", description: "Por ejemplo, «Quito»." }),
+        lugar: fields.text({
+          label: "Lugar (presencial o híbrido)",
+          description: "Nombre del sitio o dirección.",
+        }),
+        enlaceEnLinea: fields.url({
+          label: "Enlace para unirse en línea (en línea o híbrido)",
+          description: "YouTube, Zoom, Meet… Se muestra el botón «Unirme en línea».",
+        }),
+        inscripcion: fields.url({
+          label: "Enlace de inscripción (opcional)",
+          description: "Si lo pones, se muestra el botón «Inscribirme».",
+        }),
+        area: fields.select({
+          label: "Área",
+          options: AREAS.map((a) => ({ label: a, value: a })),
+          defaultValue: AREAS[0],
+        }),
+        portada: fields.image({
+          label: "Imagen de portada",
+          directory: "public/images/eventos",
+          publicPath: "/images/eventos/",
+        }),
+        portadaAlt: fields.text({
+          label: "Texto alternativo de la imagen",
+          description: "Describe la imagen para quien no puede verla.",
+        }),
+        resumen: fields.text({
+          label: "Resumen",
+          description: "Una o dos frases. Se muestra en la portada y bajo el título.",
+          multiline: true,
+          validation: { isRequired: true },
+        }),
+        contenido: fields.markdoc({
+          label: "Descripción",
+          extension: "md",
+          options: { heading: [2, 3], image: false, table: false },
+        }),
       },
     }),
 

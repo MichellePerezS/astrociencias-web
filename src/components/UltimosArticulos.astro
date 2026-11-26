@@ -1,6 +1,9 @@
 ---
 // Portada: los tres artículos publicados más recientes, sin el que ya sale en
 // «Destacado» (`excluir`). Nunca muestra borradores, tampoco en `astro dev`.
+// Se incluye uno más, oculto: si en el navegador el destacado pasa de un evento
+// caducado al último artículo, src/scripts/vigencia.ts oculta ese artículo
+// aquí y muestra el siguiente (y al revés).
 import TarjetaArticulo from "./TarjetaArticulo.astro";
 import { ultimosArticulos } from "../lib/destacado";
 
@@ -9,8 +12,10 @@ interface Props {
   excluir?: string;
 }
 
+const MAX = 3;
 const { excluir } = Astro.props;
-const ultimos = (await ultimosArticulos()).filter((a) => a.id !== excluir).slice(0, 3);
+const ultimos = (await ultimosArticulos()).slice(0, MAX + 1);
+const visibles = new Set(ultimos.filter((a) => a.id !== excluir).slice(0, MAX).map((a) => a.id));
 ---
 
 {
@@ -26,8 +31,12 @@ const ultimos = (await ultimosArticulos()).filter((a) => a.id !== excluir).slice
         </a>
       </div>
 
-      <div class="rejilla">
-        {ultimos.map((a) => <TarjetaArticulo articulo={a} />)}
+      <div class="rejilla" data-ultimos data-max={MAX}>
+        {ultimos.map((a) => (
+          <div class="celda" data-ultimo data-id={a.id} hidden={!visibles.has(a.id)}>
+            <TarjetaArticulo articulo={a} />
+          </div>
+        ))}
       </div>
     </section>
   )
@@ -79,6 +88,14 @@ const ultimos = (await ultimosArticulos()).filter((a) => a.id !== excluir).slice
     display: grid;
     grid-template-columns: 1fr;
     gap: 20px;
+  }
+
+  .celda {
+    display: flex;
+  }
+
+  .celda > :global(*) {
+    flex: 1;
   }
 
   @media (min-width: 860px) {

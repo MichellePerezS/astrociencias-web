@@ -1,8 +1,17 @@
 ---
+// Cabecera con navegación centrada.
+// - Escritorio (≥ 1024 px): logo | enlaces en el centro real | «Colabora».
+//   Rejilla 1fr auto 1fr: las columnas laterales miden lo mismo, así que la
+//   navegación queda centrada respecto al ancho total.
+// - Tablet y móvil (< 1024 px): logo y botón de menú; los enlaces y «Colabora»
+//   van en un panel desplegable a todo el ancho bajo la cabecera.
+// - Sin JavaScript no hay botón (lleva `hidden`) y los enlaces se ven en la
+//   cabecera, debajo del logo: siempre accesibles. El script del final activa
+//   el modo menú (`con-menu`) antes de pintar la página.
 const enlaces = [
   { texto: "Quiénes somos", href: "/quienes-somos" },
   { texto: "Blog", href: "/blog" },
-  { texto: "Eventos", href: "/#eventos" },
+  { texto: "Eventos", href: "/eventos" },
   { texto: "Recursos", href: "/recursos" },
 ];
 
@@ -11,7 +20,7 @@ const actual = (href: string) =>
   !href.includes("#") && (ruta === href || ruta.startsWith(`${href}/`)) ? "page" : undefined;
 ---
 
-<header class="cabecera">
+<header class="cabecera" data-cabecera>
   <div class="contenedor fila">
     <a href="/" class="marca" aria-label="AstroCiencias Ecuador, inicio">
       <img src="/escudo.png" alt="" width="48" height="53" />
@@ -24,15 +33,87 @@ const actual = (href: string) =>
       />
     </a>
 
-    <nav aria-label="Principal" class="menu">
-      {enlaces.map((e) => <a href={e.href} aria-current={actual(e.href)}>{e.texto}</a>)}
+    <button
+      type="button"
+      class="boton-menu"
+      aria-controls="menu-principal"
+      aria-expanded="false"
+      aria-label="Abrir menú"
+      hidden
+    >
+      <svg class="icono-abrir" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+      <svg class="icono-cerrar" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+
+    <!-- En escritorio este contenedor desaparece (display: contents) y sus dos
+         hijos ocupan las columnas central y derecha de la rejilla. -->
+    <div class="panel" id="menu-principal">
+      <nav aria-label="Principal" class="menu">
+        <ul>
+          {
+            enlaces.map((e) => (
+              <li>
+                <a href={e.href} aria-current={actual(e.href)}>
+                  {e.texto}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
       <a href="/colabora" class="colabora" aria-current={actual("/colabora")}>Colabora</a>
-    </nav>
+    </div>
   </div>
 </header>
 
+<script is:inline>
+  // Inline y justo después de la cabecera: se ejecuta antes de pintar, así que
+  // en móvil no se ven un instante los enlaces sueltos.
+  (() => {
+    const cabecera = document.querySelector("[data-cabecera]");
+    const boton = cabecera?.querySelector(".boton-menu");
+    const panel = cabecera?.querySelector("#menu-principal");
+    if (!cabecera || !boton || !panel) return;
+
+    cabecera.classList.add("con-menu");
+    boton.hidden = false;
+
+    const escritorio = window.matchMedia("(min-width: 1024px)");
+
+    const poner = (abierto, devolverFoco = false) => {
+      cabecera.classList.toggle("abierto", abierto);
+      boton.setAttribute("aria-expanded", String(abierto));
+      boton.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
+      if (!abierto && devolverFoco) boton.focus();
+    };
+
+    boton.addEventListener("click", () => poner(!cabecera.classList.contains("abierto")));
+
+    // Se cierra al pulsar un enlace del menú…
+    panel.addEventListener("click", (e) => {
+      if (e.target instanceof Element && e.target.closest("a")) poner(false);
+    });
+
+    // …con Esc (y el foco vuelve al botón)…
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && cabecera.classList.contains("abierto")) poner(false, true);
+    });
+
+    // …y al pasar a escritorio.
+    escritorio.addEventListener("change", (e) => {
+      if (e.matches) poner(false);
+    });
+  })();
+</script>
+
 <style>
   .cabecera {
+    position: relative;
+    z-index: 20;
     border-bottom: 1px solid var(--linea);
     background: var(--cosmos);
   }
@@ -62,17 +143,27 @@ const actual = (href: string) =>
     width: auto;
   }
 
-  .menu {
+  /* ---- Enlaces (comunes a todos los tamaños) ---- */
+
+  .menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 28px;
+  }
+
+  .menu a,
+  .colabora {
     font-family: var(--font-titulos);
     font-weight: 500;
     font-size: 15px;
   }
 
   .menu a {
+    display: block;
     color: var(--texto);
     text-decoration: none;
     padding: 10px 0;
@@ -86,25 +177,158 @@ const actual = (href: string) =>
     color: var(--dorado);
   }
 
-  .menu .colabora {
+  .colabora {
+    display: inline-block;
     color: var(--cosmos);
     background: var(--dorado);
     padding: 10px 18px;
     border-radius: var(--radius-md);
     font-weight: 600;
+    text-decoration: none;
   }
 
-  .menu .colabora:hover {
+  .colabora:hover {
     color: var(--cosmos);
     background: #d9cdb0;
   }
 
   /* En /colabora el botón sigue legible (el dorado de «página actual» no vale
      sobre fondo dorado): se marca con un subrayado. */
-  .menu .colabora[aria-current="page"] {
-    color: var(--cosmos);
+  .colabora[aria-current="page"] {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
+  }
+
+  /* Sin JavaScript (no hay `con-menu`): enlaces y «Colabora» en la cabecera,
+     y pasan debajo del logo si no caben. */
+  .panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 28px;
+  }
+
+  /* ---- Botón de menú (solo < 1024 px y con JavaScript) ---- */
+
+  .boton-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--texto);
+    background: transparent;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
+  .boton-menu:hover {
+    color: var(--azul-hover);
+    border-color: var(--azul);
+  }
+
+  .boton-menu .icono-cerrar,
+  .boton-menu[aria-expanded="true"] .icono-abrir {
+    display: none;
+  }
+
+  .boton-menu[aria-expanded="true"] .icono-cerrar {
+    display: block;
+  }
+
+  /* ---- Tablet y móvil con JavaScript: panel desplegable ---- */
+
+  @media (max-width: 1023px) {
+    .con-menu .fila {
+      flex-wrap: nowrap;
+    }
+
+    .con-menu .panel {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-4);
+      padding: 8px var(--space-6) var(--space-6);
+      background: var(--cosmos);
+      border-bottom: 1px solid var(--linea);
+      box-shadow: 0 16px 32px rgb(0 0 0 / 0.35);
+    }
+
+    .con-menu.abierto .panel {
+      display: flex;
+    }
+
+    .con-menu .menu ul {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    .con-menu .menu li + li {
+      border-top: 1px solid var(--linea);
+    }
+
+    .con-menu .menu a {
+      padding: 14px 0;
+      font-size: 17px;
+    }
+
+    .con-menu .colabora {
+      display: block;
+      text-align: center;
+      padding: 14px 18px;
+      font-size: 16px;
+    }
+  }
+
+  @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+    .con-menu.abierto .panel {
+      animation: desplegar 0.18s ease-out;
+    }
+  }
+
+  @keyframes desplegar {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  /* ---- Escritorio: tres zonas, navegación en el centro real ---- */
+
+  @media (min-width: 1024px) {
+    .fila {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: var(--space-6);
+    }
+
+    .marca {
+      justify-self: start;
+    }
+
+    .boton-menu {
+      display: none;
+    }
+
+    .panel {
+      display: contents;
+    }
+
+    .menu {
+      grid-column: 2;
+    }
+
+    .colabora {
+      grid-column: 3;
+      justify-self: end;
+    }
   }
 </style>

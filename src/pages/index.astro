@@ -1,24 +1,37 @@
 ---
-// Portada simplificada: el bloque «Destacado» (último artículo o, cuando
-// exista, el próximo evento) y debajo los últimos artículos, sin repetir el
+// Portada simplificada: el bloque «Destacado» (el próximo evento o, si no hay,
+// el último artículo) y debajo los últimos artículos, sin repetir el
 // destacado, una franja compacta de recursos y la banda final «Colabora».
 import Base from "../layouts/Base.astro";
 import Destacado from "../components/Destacado.astro";
 import UltimosArticulos from "../components/UltimosArticulos.astro";
 import FranjaRecursos from "../components/FranjaRecursos.astro";
 import BandaColabora from "../components/BandaColabora.astro";
-import { obtenerDestacado } from "../lib/destacado";
+import { candidatosDestacado } from "../lib/destacado";
 
-const destacado = await obtenerDestacado();
+// Todos los candidatos, en orden; se ve el primero y el navegador salta los
+// eventos que ya terminaron (src/scripts/vigencia.ts).
+const candidatos = await candidatosDestacado();
+const destacado = candidatos[0];
 ---
 
 <Base>
   <h1 class="solo-lectores">AstroCiencias Ecuador</h1>
-  {destacado && <Destacado destacado={destacado} />}
+  {
+    candidatos.map((c, i) => (
+      <div data-destacado data-caduca={c.caduca} data-destacado-articulo={c.articuloId} hidden={i > 0}>
+        <Destacado destacado={c} clave={`destacado-${i}`} diferida={i > 0} />
+      </div>
+    ))
+  }
   <UltimosArticulos excluir={destacado?.articuloId} />
   <FranjaRecursos />
   <BandaColabora />
 </Base>
+
+<script>
+  import "../scripts/vigencia";
+</script>
 
 <style>
   /* Título de la página para lectores de pantalla; la portada no lo muestra. */
