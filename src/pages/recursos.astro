@@ -1,87 +1,42 @@
 ---
 import Base from "../layouts/Base.astro";
 
-// Lista de recursos en src/content/recursos.ts (compartida con la portada).
+// Recursos de ACE, solo contenido real:
+//   1. Conferencias de YouTube (feed al compilar + /api/videos en el navegador).
+//   2. Podcast (reproductor de Spotify, o episodios si hay PODCAST_RSS_URL).
+//   3. Revista Astro&Ciencias (colección `revista` de Keystatic), si hay números.
+//   4. Más recursos: radio y biblioteca virtual (y la revista como
+//      «Próximamente» mientras no haya números). Datos en src/content/recursos.ts,
+//      compartidos con la franja de la portada.
+//   5. Llamada a colaborar con contenido.
 // Los enlaces externos se abren en una pestaña nueva.
-// La revista tiene además su sección con los números publicados (colección
-// `revista`, editable en Keystatic); si aún no hay ninguno, su tarjeta sigue
-// como «Próximamente» y la sección no se muestra.
+import Conferencias from "../components/Conferencias.astro";
+import Podcast from "../components/Podcast.astro";
 import { RECURSOS } from "../content/recursos";
 import { ediciones, extracto, numeroEdicion, urlEdicion } from "../lib/revista";
 
 const numeros = await ediciones();
 
-const recursos = RECURSOS.map((r) =>
-  r.id === "revista" && numeros.length > 0
-    ? { ...r, href: "#revista", accion: "Ver los números", interno: true }
-    : { ...r, interno: false },
-);
+// Las conferencias y el podcast tienen su propia sección; la revista también si
+// ya hay números.
+const conSeccion = new Set(["charlas", "podcast", ...(numeros.length > 0 ? ["revista"] : [])]);
+const recursos = RECURSOS.filter((r) => !conSeccion.has(r.id));
 ---
 
 <Base
   title="Recursos"
-  description="Revista, podcast, radio, charlas en vídeo y biblioteca virtual de AstroCiencias Ecuador."
+  description="Conferencias, podcast, revista, radio y biblioteca virtual de AstroCiencias Ecuador."
 >
   <section class="contenedor encabezado">
     <p class="etiqueta">// Recursos</p>
     <h1>Ciencia para leer, ver y escuchar</h1>
     <p class="entradilla">
-      La revista, el podcast, la radio, las charlas y la biblioteca virtual de AstroCiencias Ecuador.
+      Las conferencias, el podcast, la revista, la radio y la biblioteca virtual de AstroCiencias Ecuador.
     </p>
   </section>
 
-  <section class="contenedor lista" aria-label="Recursos">
-    <ul class="tarjetas">
-      {
-        recursos.map((r) => {
-          const icono = (
-            <svg
-              class="icono"
-              aria-hidden="true"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              set:html={r.icono}
-            />
-          );
-          return (
-            <li>
-              {r.href ? (
-                <a
-                  class="tarjeta"
-                  href={r.href}
-                  target={r.interno ? undefined : "_blank"}
-                  rel={r.interno ? undefined : "noopener noreferrer"}
-                >
-                  {icono}
-                  <h2 class="titulo">{r.titulo}</h2>
-                  <p class="texto">{r.texto}</p>
-                  <span class="accion">
-                    {r.accion}
-                    {/* Espacio duro: la flecha no se queda sola en otra línea. */}
-                    <span aria-hidden="true">{r.interno ? "\u00a0↓" : "\u00a0↗"}</span>
-                    {!r.interno && <span class="oculto"> (se abre en una pestaña nueva)</span>}
-                  </span>
-                </a>
-              ) : (
-                <div class="tarjeta">
-                  {icono}
-                  <h2 class="titulo">{r.titulo}</h2>
-                  <p class="texto">{r.texto}</p>
-                  <span class="marca">Próximamente</span>
-                </div>
-              )}
-            </li>
-          );
-        })
-      }
-    </ul>
-  </section>
+  <Conferencias />
+  <Podcast />
 
   {
     numeros.length > 0 && (
@@ -117,6 +72,69 @@ const recursos = RECURSOS.map((r) =>
       </section>
     )
   }
+
+  <section class="contenedor lista" aria-labelledby="mas-titulo">
+    <div class="titulos">
+      <p class="etiqueta">// Escucha y lee</p>
+      <h2 id="mas-titulo">Más recursos</h2>
+    </div>
+    <ul class="tarjetas" style={`--columnas: ${recursos.length}`}>
+      {
+        recursos.map((r) => {
+          const icono = (
+            <svg
+              class="icono"
+              aria-hidden="true"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              set:html={r.icono}
+            />
+          );
+          return (
+            <li>
+              {r.href ? (
+                <a class="tarjeta" href={r.href} target="_blank" rel="noopener noreferrer">
+                  {icono}
+                  <h3 class="titulo">{r.titulo}</h3>
+                  <p class="texto">{r.texto}</p>
+                  <span class="accion">
+                    {r.accion}
+                    {/* Espacio duro: la flecha no se queda sola en otra línea. */}
+                    <span aria-hidden="true">{"\u00a0↗"}</span>
+                    <span class="oculto"> (se abre en una pestaña nueva)</span>
+                  </span>
+                </a>
+              ) : (
+                <div class="tarjeta">
+                  {icono}
+                  <h3 class="titulo">{r.titulo}</h3>
+                  <p class="texto">{r.texto}</p>
+                  <span class="marca">Próximamente</span>
+                </div>
+              )}
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+
+  <section class="contenedor colabora" aria-labelledby="colabora-titulo">
+    <div class="caja">
+      <div class="caja-texto">
+        <p class="etiqueta">// Colabora con recursos</p>
+        <h2 id="colabora-titulo">¿Generas contenido científico o astrofotografía?</h2>
+      </div>
+      <a href="/colabora" class="boton boton-principal">Quiero colaborar</a>
+    </div>
+  </section>
 </Base>
 
 <style>
@@ -142,12 +160,58 @@ const recursos = RECURSOS.map((r) =>
   }
 
   .lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-bottom: var(--space-12);
+  }
+
+  .lista .titulos h2 {
+    font-weight: 600;
+    font-size: clamp(24px, 3vw, 30px);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---- Colabora con recursos ---- */
+  .colabora {
     padding-bottom: var(--space-24);
   }
 
-  /* Si sigue la sección de la revista, menos espacio entre las dos. */
-  .lista:has(+ .revista) {
-    padding-bottom: var(--space-12);
+  .caja {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-6);
+    padding: clamp(24px, 4vw, 36px);
+    background: var(--cosmos-2);
+    border: 1px solid var(--linea);
+    border-radius: var(--radius-lg);
+  }
+
+  .caja-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .caja-texto p {
+    margin: 0;
+  }
+
+  .caja h2 {
+    font-weight: 600;
+    font-size: clamp(20px, 2.6vw, 24px);
+    line-height: 1.25;
+  }
+
+  @media (max-width: 640px) {
+    .caja .boton {
+      flex: 1 1 100%;
+      text-align: center;
+    }
   }
 
   /* ---- Revista Astro&Ciencias: rejilla de portadas ---- */
@@ -156,7 +220,7 @@ const recursos = RECURSOS.map((r) =>
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
-    padding-bottom: var(--space-24);
+    padding-bottom: var(--space-12);
   }
 
   .titulos {
@@ -332,16 +396,10 @@ const recursos = RECURSOS.map((r) =>
     gap: var(--space-4);
   }
 
-  /* 3 + 2 en tableta y portátil pequeño (con 4 columnas la quinta quedaría sola); 5 en escritorio. */
+  /* Una columna en móvil; desde tableta, todas en una fila (son 2 o 3). */
   @media (min-width: 600px) {
     .tarjetas {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  @media (min-width: 1100px) {
-    .tarjetas {
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(var(--columnas, 3), minmax(0, 1fr));
     }
   }
 

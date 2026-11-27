@@ -1,0 +1,281 @@
+---
+// /recursos: últimas conferencias del canal de YouTube.
+// Estado inicial leído del feed al compilar; src/scripts/conferencias.ts lo
+// actualiza desde /api/videos y carga el reproductor solo al pulsar.
+// Si el feed falla no se rompe nada: queda el enlace «Ver todas en YouTube».
+import { YOUTUBE_CANAL_URL, leerVideosSinFallar } from "../lib/youtube";
+
+const videos = await leerVideosSinFallar();
+---
+
+<section id="conferencias" class="contenedor seccion" aria-labelledby="conferencias-titulo" data-conferencias>
+  <div class="cabecera">
+    <div class="titulos">
+      <p class="etiqueta">// YouTube</p>
+      <h2 id="conferencias-titulo">Conferencias</h2>
+      <p class="texto-seccion">Charlas y directos de nuestro canal.</p>
+    </div>
+    <a href={YOUTUBE_CANAL_URL} class="todas" target="_blank" rel="noopener noreferrer">
+      Ver todas en YouTube<span aria-hidden="true">{" ↗"}</span>
+      <span class="oculto"> (se abre en una pestaña nueva)</span>
+    </a>
+  </div>
+
+  <ul class="videos" data-videos hidden={videos.length === 0}>
+    {
+      videos.map((v) => (
+        <li class="video">
+          <div class="reproductor">
+            <a
+              class="miniatura"
+              href={v.url}
+              data-reproducir
+              data-id={v.id}
+              data-titulo={v.titulo}
+              aria-label={`Reproducir «${v.titulo}»`}
+            >
+              <img src={v.miniatura} alt="" loading="lazy" width="480" height="360" />
+              <span class="play" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5.5v13l11-6.5z" />
+                </svg>
+              </span>
+            </a>
+          </div>
+          <div class="cuerpo">
+            <h3 class="titulo" data-titulo>{v.titulo}</h3>
+            <time datetime={v.fecha}>{v.fechaTexto}</time>
+            <a class="enlace" href={v.url} data-enlace target="_blank" rel="noopener noreferrer">
+              Ver en YouTube<span aria-hidden="true">{" ↗"}</span>
+              <span class="oculto"> (se abre en una pestaña nueva)</span>
+            </a>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+
+  <p class="sin-videos" data-sin-videos hidden={videos.length > 0}>
+    Ahora mismo no podemos mostrar las conferencias aquí.{" "}
+    <a href={YOUTUBE_CANAL_URL} target="_blank" rel="noopener noreferrer">
+      Ver todas en YouTube<span aria-hidden="true">{" ↗"}</span>
+      <span class="oculto"> (se abre en una pestaña nueva)</span>
+    </a>
+  </p>
+
+  <!-- Plantilla para src/scripts/conferencias.ts: mismo marcado que las tarjetas. -->
+  <template id="plantilla-video">
+    <li class="video">
+      <div class="reproductor">
+        <a class="miniatura" href="" data-reproducir>
+          <img src="" alt="" loading="lazy" width="480" height="360" />
+          <span class="play" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.5v13l11-6.5z" />
+            </svg>
+          </span>
+        </a>
+      </div>
+      <div class="cuerpo">
+        <h3 class="titulo" data-titulo></h3>
+        <time></time>
+        <a class="enlace" href="" data-enlace target="_blank" rel="noopener noreferrer">
+          Ver en YouTube<span aria-hidden="true">{" ↗"}</span>
+          <span class="oculto"> (se abre en una pestaña nueva)</span>
+        </a>
+      </div>
+    </li>
+  </template>
+</section>
+
+<script>
+  import "../scripts/conferencias";
+</script>
+
+<style>
+  .seccion {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-bottom: var(--space-12);
+    scroll-margin-top: 24px;
+  }
+
+  .cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+
+  .titulos {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .titulos p {
+    margin: 0;
+  }
+
+  h2 {
+    font-weight: 600;
+    font-size: clamp(24px, 3vw, 30px);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .texto-seccion {
+    color: var(--texto-suave);
+    font-size: 17px;
+  }
+
+  .todas {
+    font-family: var(--font-titulos);
+    font-weight: 600;
+    font-size: 15px;
+    padding: 10px 0;
+  }
+
+  /* 1 columna en móvil, 2 en tableta, 3 en escritorio. */
+  .videos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  @media (min-width: 640px) {
+    .videos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .videos {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .video {
+    display: flex;
+    flex-direction: column;
+    background: var(--cosmos-2);
+    border: 1px solid var(--linea);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .reproductor {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--cosmos-3);
+  }
+
+  .miniatura {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .miniatura img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 58px;
+    height: 58px;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 3px;
+    color: var(--cosmos);
+    background: var(--azul);
+    border-radius: 50%;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.4);
+    transition: background 0.15s, transform 0.15s;
+  }
+
+  .miniatura:hover .play,
+  .miniatura:focus-visible .play {
+    background: var(--azul-hover);
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+
+  .miniatura:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* El iframe lo crea el script (sin el atributo de estilos con ámbito). */
+  .reproductor :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .cuerpo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px 18px;
+  }
+
+  .titulo {
+    font-weight: 600;
+    font-size: 17px;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+
+  time {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--texto-tenue);
+  }
+
+  .enlace {
+    margin-top: auto;
+    padding-top: 6px;
+    font-family: var(--font-titulos);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .sin-videos {
+    margin: 0;
+    padding: 20px;
+    border: 1px dashed var(--linea-fuerte);
+    border-radius: var(--radius-md);
+    color: var(--texto-suave);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .play {
+      transition: none;
+    }
+  }
+
+  .oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
