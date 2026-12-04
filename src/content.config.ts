@@ -7,6 +7,13 @@ import { horaLocal } from "./lib/hora-ecuador";
 // Este esquema debe coincidir con keystatic.config.ts.
 // Los campos opcionales aceptan null porque Keystatic guarda así los campos vacíos.
 
+// Equipos regionales: lista de equipos a los que se puede asociar un artículo
+// o un evento (campo `equipos`, opcional). Keystatic guarda [] o nada.
+const equiposAsociados = z
+  .array(reference("equipos"))
+  .nullish()
+  .transform((v) => v ?? []);
+
 const blog = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
   schema: z.object({
@@ -23,6 +30,7 @@ const blog = defineCollection({
     // URL antigua en Blogger, para generar redirecciones al migrar.
     urlBlogger: z.string().nullish(),
     borrador: z.boolean().default(false),
+    equipos: equiposAsociados,
   }),
 });
 
@@ -34,6 +42,23 @@ const autores = defineCollection({
     bio: z.string().nullish(),
     foto: z.string().nullish(),
     enlace: z.string().nullish(),
+  }),
+});
+
+// Equipos regionales (src/content/equipos/<slug>.yaml), igual que en
+// keystatic.config.ts. Solo el nombre es obligatorio.
+const equipos = defineCollection({
+  loader: glob({ pattern: "**/*.yaml", base: "./src/content/equipos" }),
+  schema: z.object({
+    nombre: z.string(),
+    // Orden en /equipos (de menor a mayor); sin orden, al final.
+    orden: z.number().int().nullish(),
+    region: z.string().nullish(),
+    descripcion: z.string().nullish(),
+    foto: z.string().nullish(),
+    fotoAlt: z.string().nullish(),
+    fotoCredito: z.string().nullish(),
+    coordinacion: z.string().nullish(),
   }),
 });
 
@@ -76,6 +101,7 @@ const eventos = defineCollection({
     // Grabación: botón «Ver la grabación» cuando el evento ya terminó.
     video: z.string().url().nullish(),
     area: z.enum(AREAS),
+    equipos: equiposAsociados,
     portada: z.string().nullish(),
     portadaAlt: z.string().nullish(),
     resumen: z.string(),
@@ -161,4 +187,4 @@ const colabora = defineCollection({
   }),
 });
 
-export const collections = { blog, autores, revista, eventos, quienesSomos, colabora };
+export const collections = { blog, autores, equipos, revista, eventos, quienesSomos, colabora };

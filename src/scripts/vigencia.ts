@@ -28,18 +28,21 @@ const todos = (selector: string, raiz: ParentNode = document) =>
   Array.from(raiz.querySelectorAll<HTMLElement>(selector));
 
 function listaDeEventos() {
+  // Las tarjetas se marcan como pasadas en cualquier página (también en la de
+  // cada equipo); solo /eventos tiene las dos listas entre las que se mueven.
+  const eventos = todos("[data-evento]");
+  for (const e of eventos) e.classList.toggle("pasado", !vigente(e.dataset.fin));
+
   const listaProximos = document.querySelector<HTMLElement>('[data-lista="proximos"]');
   const listaPasados = document.querySelector<HTMLElement>('[data-lista="pasados"]');
   if (!listaProximos || !listaPasados) return;
 
-  const eventos = todos("[data-evento]");
   const inicio = (e: HTMLElement) => Date.parse(e.dataset.inicio ?? "");
   const proximos = eventos.filter((e) => vigente(e.dataset.fin)).sort((a, b) => inicio(a) - inicio(b));
   const pasados = eventos.filter((e) => !vigente(e.dataset.fin)).sort((a, b) => inicio(b) - inicio(a));
 
   listaProximos.append(...proximos);
   listaPasados.append(...pasados);
-  for (const e of eventos) e.classList.toggle("pasado", !vigente(e.dataset.fin));
 
   const vacio = (cual: string, siVacio: boolean) => {
     const el = document.querySelector<HTMLElement>(`[data-vacio="${cual}"]`);

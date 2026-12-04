@@ -6,6 +6,8 @@ modalidad: presencial
 ciudad: "Guayaquil"
 lugar: "Edificio STEM – ESPOL, campus Gustavo Galindo"
 area: "Astronomía y astrofísica"
+equipos:
+  - guayaquil
 resumen: "Participamos en la Feria de Ciencias Aeroespaciales del AeroTech Summit 2026, en la ESPOL (Guayaquil)."
 ---
 

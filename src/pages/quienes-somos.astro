@@ -124,6 +124,9 @@ const numero = (i: number) => String(i + 1).padStart(2, "0");
           ))
         }
       </ul>
+      <p class="ver-equipos">
+        <a href="/equipos">Ver todos los equipos<span aria-hidden="true">{" →"}</span></a>
+      </p>
     </div>
   </section>
 
@@ -607,5 +610,16 @@ const numero = (i: number) => String(i + 1).padStart(2, "0");
     .seccion {
       padding-top: 56px;
     }
+  }
+  .ver-equipos {
+    margin: var(--space-6) 0 0;
+  }
+
+  .ver-equipos a {
+    display: inline-block;
+    padding: 6px 0;
+    font-family: var(--font-titulos);
+    font-weight: 600;
+    font-size: 16px;
   }
 </style>

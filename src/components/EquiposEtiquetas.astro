@@ -1,0 +1,86 @@
+---
+// Equipos de un artículo o un evento, como enlaces a la página de cada equipo.
+// `claro`: sobre el fondo blanco del modo lectura (artículos del blog).
+import { urlEquipo, type Equipo } from "../lib/equipos";
+
+interface Props {
+  equipos: Equipo[];
+  claro?: boolean;
+}
+
+const { equipos, claro = false } = Astro.props;
+const texto = equipos.length === 1 ? "Equipo" : "Equipos";
+---
+
+{
+  equipos.length > 0 && (
+    <div class:list={["equipos", { claro }]}>
+      <span class="rotulo">{texto}</span>
+      <ul>
+        {equipos.map((e) => (
+          <li>
+            <a href={urlEquipo(e)}>{e.data.nombre}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+<style>
+  .equipos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  .rotulo {
+    font-family: var(--font-texto);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--texto-tenue);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  a {
+    display: inline-block;
+    padding: 6px 12px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--texto);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radius-sm);
+  }
+
+  a:hover {
+    color: var(--texto);
+    border-color: var(--dorado);
+  }
+
+  .claro .rotulo {
+    color: var(--tinta-tenue);
+  }
+
+  .claro a {
+    color: var(--enlace-hover);
+    background: var(--cielo-suave);
+    border-color: var(--borde-campo);
+  }
+
+  .claro a:hover {
+    color: var(--enlace-hover);
+    border-color: var(--enlace);
+  }
+</style>

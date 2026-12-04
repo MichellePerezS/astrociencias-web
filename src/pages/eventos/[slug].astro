@@ -6,6 +6,8 @@
 // el navegador (src/scripts/vigencia.ts).
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import EquiposEtiquetas from "../../components/EquiposEtiquetas.astro";
+import { equiposDe } from "../../lib/equipos";
 import { MODALIDADES, cuando, esProximo, finDe, inicioDe, todosLosEventos, type Evento } from "../../lib/eventos";
 
 export async function getStaticPaths() {
@@ -21,6 +23,7 @@ const { evento } = Astro.props;
 const { titulo, modalidad, ciudad, lugar, enlaceEnLinea, inscripcion, video, area, portada, portadaAlt, resumen } =
   evento.data;
 const { Content } = await render(evento);
+const equipos = await equiposDe(evento);
 const { fecha, horas } = cuando(evento);
 const proximo = esProximo(evento);
 const presencial = modalidad !== "en-linea";
@@ -46,6 +49,7 @@ const enLinea = modalidad !== "presencial" && enlaceEnLinea;
           <p class="etiqueta">{area}</p>
           <h1>{titulo}</h1>
           <p class="resumen">{resumen}</p>
+          <EquiposEtiquetas equipos={equipos} />
         </header>
 
         <dl class="datos">

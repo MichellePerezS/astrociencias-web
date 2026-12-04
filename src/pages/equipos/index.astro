@@ -1,0 +1,178 @@
+---
+// Equipos regionales (colección «Equipos» de Keystatic): una tarjeta por
+// equipo. Sin foto, la tarjeta muestra el nombre sobre los colores de la marca
+// (como los números de la revista sin portada).
+import Base from "../../layouts/Base.astro";
+import { parrafos, todosLosEquipos, urlEquipo } from "../../lib/equipos";
+
+const equipos = await todosLosEquipos();
+---
+
+<Base title="Equipos" description="Equipos regionales de AstroCiencias Ecuador.">
+  <section class="contenedor encabezado">
+    <p class="etiqueta">Quiénes somos</p>
+    <h1>Equipos</h1>
+    <p class="entradilla">Los equipos regionales de AstroCiencias Ecuador.</p>
+  </section>
+
+  <section class="contenedor bloque" aria-label="Equipos">
+    <ul class="equipos">
+      {
+        equipos.map((e) => {
+          const [resumen] = parrafos(e.data.descripcion);
+          return (
+            <li>
+              <a class="equipo" href={urlEquipo(e)}>
+                <div class="foto">
+                  {e.data.foto ? (
+                    <img src={e.data.foto} alt="" loading="lazy" />
+                  ) : (
+                    <div class="sin-foto" aria-hidden="true">
+                      <span>AstroCiencias Ecuador</span>
+                      <strong>{e.data.nombre}</strong>
+                    </div>
+                  )}
+                </div>
+                <div class="cuerpo">
+                  <h2>{e.data.nombre}</h2>
+                  {e.data.region && <p class="region">{e.data.region}</p>}
+                  {resumen && <p class="resumen">{resumen}</p>}
+                </div>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .encabezado {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-block: 72px var(--space-12);
+  }
+
+  h1 {
+    font-size: clamp(36px, 5vw, 52px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .entradilla {
+    font-size: 19px;
+    color: var(--texto-suave);
+    max-width: 620px;
+  }
+
+  .bloque {
+    padding-bottom: var(--space-24);
+  }
+
+  .equipos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 20px;
+  }
+
+  .equipos > li {
+    display: flex;
+  }
+
+  .equipo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--cosmos-2);
+    border: 1px solid var(--linea);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    color: var(--texto);
+    text-decoration: none;
+    transition: border-color 0.15s;
+  }
+
+  .equipo:hover {
+    color: var(--texto);
+    border-color: var(--dorado);
+  }
+
+  .foto {
+    aspect-ratio: 3 / 2;
+    background: var(--cosmos-3);
+  }
+
+  .foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Sin foto: nombre del equipo sobre los colores de la marca. */
+  .sin-foto {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 16px;
+    text-align: center;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .sin-foto span {
+    font-family: var(--font-texto);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dorado);
+  }
+
+  .sin-foto strong {
+    font-family: var(--font-titulos);
+    font-weight: 700;
+    font-size: clamp(28px, 3vw, 34px);
+    line-height: 1.1;
+    overflow-wrap: break-word;
+  }
+
+  .cuerpo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px 20px;
+  }
+
+  h2 {
+    font-weight: 600;
+    font-size: 21px;
+    line-height: 1.25;
+  }
+
+  .region {
+    margin: 0;
+    font-size: 15px;
+    color: var(--texto-suave);
+  }
+
+  .resumen {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--texto-suave);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .equipo {
+      transition: none;
+    }
+  }
+</style>

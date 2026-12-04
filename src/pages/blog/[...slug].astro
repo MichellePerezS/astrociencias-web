@@ -3,6 +3,8 @@ import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Comentarios from "../../components/Comentarios.astro";
 import Boletin from "../../components/Boletin.astro";
+import EquiposEtiquetas from "../../components/EquiposEtiquetas.astro";
+import { equiposDe } from "../../lib/equipos";
 import {
   articulosPublicados,
   autorDe,
@@ -27,6 +29,7 @@ interface Props {
 const { articulo } = Astro.props;
 const { titulo, descripcion, fecha, area, tema, imagen, imagenAlt } = articulo.data;
 const autor = await autorDe(articulo);
+const equipos = await equiposDe(articulo);
 const { nombre, rol, foto } = autor.data;
 const { Content } = await render(articulo);
 const minutos = minutosDeLectura(articulo.body);
@@ -58,6 +61,7 @@ const minutos = minutosDeLectura(articulo.body);
             {rol && <span class="rol">{rol}</span>}
           </div>
         </div>
+        <EquiposEtiquetas equipos={equipos} claro />
       </header>
 
       <figure class="destacada">

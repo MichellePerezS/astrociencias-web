@@ -37,7 +37,7 @@ export default config({
 
   ui: {
     brand: { name: "AstroCiencias Ecuador" },
-    navigation: { Contenido: ["blog", "autores", "eventos", "revista"], Páginas: ["quienesSomos", "colabora"] },
+    navigation: { Contenido: ["blog", "autores", "equipos", "eventos", "revista"], Páginas: ["quienesSomos", "colabora"] },
   },
 
   collections: {
@@ -81,6 +81,11 @@ export default config({
           label: "Autor o autora",
           collection: "autores",
           validation: { isRequired: true },
+        }),
+        equipos: fields.multiRelationship({
+          label: "Equipos (opcional)",
+          description: "Equipos regionales relacionados. Aparece en la página de cada equipo.",
+          collection: "equipos",
         }),
         imagen: fields.image({
           label: "Imagen destacada",
@@ -129,6 +134,47 @@ export default config({
           publicPath: "/images/autores/",
         }),
         enlace: fields.url({ label: "Web o red social (opcional)" }),
+      },
+    }),
+
+    // Equipos regionales. Esquema igual que la colección `equipos` de
+    // src/content.config.ts. Los artículos y eventos los citan en `equipos`.
+    equipos: collection({
+      label: "Equipos",
+      slugField: "nombre",
+      path: "src/content/equipos/*",
+      format: { data: "yaml" },
+      columns: ["nombre", "region"],
+      previewUrl: "/equipos/{slug}",
+      schema: {
+        nombre: fields.slug({
+          name: { label: "Nombre" },
+          slug: {
+            label: "Dirección (URL)",
+            description: "Se genera a partir del nombre. No la cambies una vez publicada.",
+          },
+        }),
+        orden: fields.integer({
+          label: "Orden (opcional)",
+          description: "Posición en la página de equipos: 1 va primero. Sin orden, al final.",
+        }),
+        region: fields.text({ label: "Región o ciudades (opcional)", description: "Por ejemplo, «Latacunga, Ambato y Riobamba»." }),
+        descripcion: fields.text({
+          label: "Descripción breve (opcional)",
+          description: "Deja una línea en blanco entre párrafos.",
+          multiline: true,
+        }),
+        foto: fields.image({
+          label: "Foto de grupo (opcional)",
+          directory: "public/images/equipos",
+          publicPath: "/images/equipos/",
+        }),
+        fotoAlt: fields.text({
+          label: "Texto alternativo de la foto",
+          description: "Describe la foto para quien no puede verla.",
+        }),
+        fotoCredito: fields.text({ label: "Crédito de la foto", description: "Autoría de la foto, p. ej. «Foto: Nombre Apellido»." }),
+        coordinacion: fields.text({ label: "Coordinador o coordinadora (opcional)" }),
       },
     }),
 
@@ -189,6 +235,11 @@ export default config({
           label: "Área",
           options: AREAS.map((a) => ({ label: a, value: a })),
           defaultValue: AREAS[0],
+        }),
+        equipos: fields.multiRelationship({
+          label: "Equipos (opcional)",
+          description: "Equipos regionales relacionados. Aparece en la página de cada equipo.",
+          collection: "equipos",
         }),
         portada: fields.image({
           label: "Imagen de portada",
