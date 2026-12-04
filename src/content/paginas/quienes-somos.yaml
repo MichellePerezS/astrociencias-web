@@ -49,16 +49,6 @@ presencia:
     aumento de integrantes en algunas ciudades, en 2022, por iniciativa de la
     ingeniera Alexandra Naranjo, subdirectora de AstroCiencias Ecuador, se
     decidió crear varios equipos para actividades presenciales.
-  equipos:
-    - nombre: Quito
-      estado: activo
-    - nombre: Cuenca
-      estado: activo
-    - nombre: Guayaquil
-      estado: activo
-    - nombre: Sierra centro
-      detalle: Latacunga, Ambato y Riobamba
-      estado: planificacion
 queHacemos:
   titulo: Qué hacemos
   actividades:

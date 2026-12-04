@@ -159,6 +159,16 @@ export default config({
           description: "Posición en la página de equipos: 1 va primero. Sin orden, al final.",
         }),
         region: fields.text({ label: "Región o ciudades (opcional)", description: "Por ejemplo, «Latacunga, Ambato y Riobamba»." }),
+        estado: fields.select({
+          label: "Estado",
+          description: "Se muestra en «Quiénes somos».",
+          options: [
+            { label: "Sin indicar", value: "sin-indicar" },
+            { label: "Equipo activo", value: "activo" },
+            { label: "En planificación", value: "planificacion" },
+          ],
+          defaultValue: "sin-indicar",
+        }),
         descripcion: fields.text({
           label: "Descripción breve (opcional)",
           description: "Deja una línea en blanco entre párrafos.",
@@ -369,23 +379,11 @@ export default config({
               multiline: true,
               validation: { isRequired: true },
             }),
-            equipos: fields.array(
-              fields.object({
-                nombre: fields.text({ label: "Ciudad o zona", validation: { isRequired: true } }),
-                detalle: fields.text({ label: "Detalle (opcional, p. ej. ciudades que incluye)" }),
-                estado: fields.select({
-                  label: "Estado",
-                  options: [
-                    { label: "Equipo activo", value: "activo" },
-                    { label: "En planificación", value: "planificacion" },
-                  ],
-                  defaultValue: "activo",
-                }),
-              }),
-              { label: "Equipos", itemLabel: (props) => props.fields.nombre.value },
-            ),
           },
-          { label: "Presencia a nivel nacional" },
+          {
+            label: "Presencia a nivel nacional",
+            description: "Los equipos se editan en «Contenido» → «Equipos».",
+          },
         ),
         queHacemos: fields.object(
           {

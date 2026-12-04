@@ -1,12 +1,16 @@
 ---
 import { getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
+import { todosLosEquipos, urlEquipo } from "../lib/equipos";
 
 // Quiénes somos. Todo el texto se edita en Keystatic (singleton «Quiénes somos»,
 // en «Páginas»): src/content/paginas/quienes-somos.yaml.
 const pagina = await getEntry("quienesSomos", "quienes-somos");
 if (!pagina) throw new Error("Falta src/content/paginas/quienes-somos.yaml");
 const { cabecera, intro, historia, mision, enfoque, presencia, queHacemos, equipo, llamada } = pagina.data;
+
+// Equipos regionales: colección «Equipos» (mismo orden y nombres que /equipos).
+const equipos = await todosLosEquipos();
 
 /** Párrafos de un texto de varias líneas: una línea en blanco separa párrafos. */
 const parrafos = (texto: string) =>
@@ -110,18 +114,23 @@ const numero = (i: number) => String(i + 1).padStart(2, "0");
       </div>
       <ul class="rejilla equipos">
         {
-          presencia.equipos.map((e) => (
-            <li class="tarjeta equipo">
-              <div class="fila-equipo">
-                <span class:list={["estado", e.estado]}>{ESTADOS[e.estado]}</span>
-                <svg class="pin" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle>
-                </svg>
-              </div>
-              <h3>{e.nombre}</h3>
-              {e.detalle && <p class="detalle">{e.detalle}</p>}
-            </li>
-          ))
+          equipos.map((e) => {
+            const estado = e.data.estado && e.data.estado !== "sin-indicar" ? e.data.estado : null;
+            return (
+              <li class="tarjeta equipo">
+                <div class="fila-equipo">
+                  {estado ? <span class:list={["estado", estado]}>{ESTADOS[estado]}</span> : <span />}
+                  <svg class="pin" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle>
+                  </svg>
+                </div>
+                <h3>
+                  <a href={urlEquipo(e)}>{e.data.nombre}</a>
+                </h3>
+                {e.data.region && <p class="detalle">{e.data.region}</p>}
+              </li>
+            );
+          })
         }
       </ul>
       <p class="ver-equipos">
@@ -462,6 +471,16 @@ const numero = (i: number) => String(i + 1).padStart(2, "0");
 
   .equipo h3 {
     font-size: 22px;
+  }
+
+  .equipo h3 a {
+    color: var(--texto);
+    text-decoration: none;
+  }
+
+  .equipo h3 a:hover {
+    color: var(--azul);
+    text-decoration: underline;
   }
 
   .equipo .detalle {

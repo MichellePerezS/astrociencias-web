@@ -54,6 +54,8 @@ const equipos = defineCollection({
     // Orden en /equipos (de menor a mayor); sin orden, al final.
     orden: z.number().int().nullish(),
     region: z.string().nullish(),
+    // Estado (lo muestra «Quiénes somos»); `sin-indicar` o vacío: no se muestra.
+    estado: z.enum(["activo", "planificacion", "sin-indicar"]).nullish(),
     descripcion: z.string().nullish(),
     foto: z.string().nullish(),
     fotoAlt: z.string().nullish(),
@@ -131,16 +133,10 @@ const quienesSomos = defineCollection({
     historia: bloqueTexto,
     mision: bloqueTexto,
     enfoque: bloqueTexto,
+    // Los equipos salen de la colección `equipos`.
     presencia: z.object({
       titulo: z.string(),
       intro: z.string(),
-      equipos: z.array(
-        z.object({
-          nombre: z.string(),
-          detalle: z.string().nullish(),
-          estado: z.enum(["activo", "planificacion"]),
-        }),
-      ),
     }),
     queHacemos: z.object({
       titulo: z.string(),
