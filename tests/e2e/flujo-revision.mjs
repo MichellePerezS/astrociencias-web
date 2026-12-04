@@ -124,7 +124,10 @@ export async function probarFlujoRevision(base, github) {
           : v;
     return decodificar(JSON.parse(props)).inicial;
   }
-  const estadoRevision = (page) => page.locator(".estado-revision").innerText();
+  // Las insignias de estado van en mayúsculas por CSS (text-transform) e
+  // innerText devuelve el texto ya transformado: se compara su texto real.
+  const textoReal = async (locator) => ((await locator.textContent()) ?? "").replace(/\s+/g, " ").trim();
+  const estadoRevision = (page) => textoReal(page.locator(".estado-revision"));
   const esperarGuardado = (page) => page.locator(".barra-estado .estado-guardado").waitFor({ timeout: 15000 });
 
   const autora = await sesion("autora", "token-autor");
@@ -191,7 +194,7 @@ export async function probarFlujoRevision(base, github) {
       // 4. La autora ve el comentario, edita y reenvía.
       await A.goto("/escribir");
       const filaAutora = A.locator("tr", { hasText: TITULO });
-      ok((await filaAutora.innerText()).includes("Devuelto"), "autora: en su lista aparece «Devuelto»");
+      ok((await textoReal(filaAutora.locator(".estado"))) === "Devuelto", "autora: en su lista aparece «Devuelto»");
       ok((await filaAutora.innerText()).includes(COMENTARIO), "autora: en su lista ve el comentario (con «&» intacto)");
       await A.goto(ruta);
       await A.locator(".estado-revision").waitFor();
@@ -213,7 +216,7 @@ export async function probarFlujoRevision(base, github) {
       // 5. La editora ve la marca «Reenviado» y lo aprueba.
       await E.goto("/escribir/revision");
       const fila2 = E.locator("table tbody tr", { hasText: TITULO });
-      ok((await fila2.locator(".marca").innerText().catch(() => "")) === "Reenviado", "editora: el borrador lleva «Reenviado»");
+      ok((await textoReal(fila2.locator(".marca")).catch(() => "")) === "Reenviado", "editora: el borrador lleva «Reenviado»");
       await fila2.getByRole("link").click();
       await E.waitForURL(`**${ruta}`);
       // En revisión la editora puede editar: añade formato, una imagen en el texto y la destacada.
@@ -300,7 +303,7 @@ export async function probarFlujoRevision(base, github) {
       const sinFicha = await borradorAprobado(E, TITULO_SIN_FICHA);
       await E.goto("/escribir/revision");
       ok(
-        (await E.locator("ul.lista li", { hasText: TITULO_SIN_FICHA }).innerText()).includes("Sin ficha de autor"),
+        (await textoReal(E.locator("ul.lista li", { hasText: TITULO_SIN_FICHA }))).includes("Sin ficha de autor"),
         "cola: un aprobado sin ficha lo indica",
       );
       await E.goto(`/escribir/editar/${sinFicha.id}`);
@@ -445,7 +448,7 @@ export async function probarFlujoRevision(base, github) {
       ok(github.historial().length === rama.length, "ningún commit más");
 
       await A.goto("/escribir");
-      ok((await A.locator("tr", { hasText: TITULO }).innerText()).includes("Publicado"), "autora: en su lista aparece «Publicado»");
+      ok((await textoReal(A.locator("tr", { hasText: TITULO }).locator(".estado"))) === "Publicado", "autora: en su lista aparece «Publicado»");
       await A.goto(ruta);
       await A.locator(".estado-revision").waitFor();
       ok((await estadoRevision(A)) === "Publicado", "autora: el editor muestra «Publicado»");
