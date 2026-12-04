@@ -8,19 +8,21 @@
 import { RECURSOS, type Recurso } from "../content/recursos";
 import { ediciones, numeroEdicion, urlEdicion } from "../lib/revista";
 
-const EN_PORTADA: { id: Recurso["id"]; nombre?: string; linea: string }[] = [
+// `interno`: enlace dentro de la web (misma pestaña). Las charlas llevan a la
+// sección de conferencias de /recursos, no directamente al canal.
+const EN_PORTADA: { id: Recurso["id"]; nombre?: string; linea: string; href?: string; interno?: boolean }[] = [
   { id: "podcast", linea: "Episodios en Spotify" },
   { id: "radio", linea: "Emisión en línea en Zeno.fm" },
-  { id: "charlas", nombre: "Charlas en YouTube", linea: "Directos y charlas" },
+  { id: "charlas", nombre: "Charlas en YouTube", linea: "Directos y charlas", href: "/recursos#conferencias", interno: true },
   { id: "revista", linea: "Próximamente" },
 ];
 
 const [ultimaEdicion] = await ediciones();
 
-const items = EN_PORTADA.map(({ id, nombre, linea }) => {
+const items = EN_PORTADA.map(({ id, nombre, linea, href, interno = false }) => {
   const r = RECURSOS.find((x) => x.id === id);
   if (!r) throw new Error(`Recurso desconocido en la portada: ${id}`);
-  const item = { ...r, nombre: nombre ?? r.titulo, linea, portada: null as string | null, interno: false };
+  const item = { ...r, href: href ?? r.href, nombre: nombre ?? r.titulo, linea, portada: null as string | null, interno };
   if (id === "revista" && ultimaEdicion) {
     return {
       ...item,

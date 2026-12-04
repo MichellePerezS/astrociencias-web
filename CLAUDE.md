@@ -82,7 +82,7 @@ Web y blog de AstroCiencias Ecuador, asociación de divulgación de astronomía 
 Portada simplificada:
 1. «Destacado» (`src/components/Destacado.astro`): una tarjeta grande con imagen, título, resumen y botón: el próximo evento si lo hay («// Próximo evento») y, si no, el último artículo publicado. `candidatosDestacado()` (`src/lib/destacado.ts`) da hasta 5 próximos eventos más el último artículo; la portada los incluye todos (ocultos menos el primero) y `src/scripts/vigencia.ts` muestra el primero que no ha terminado.
 2. Últimos artículos del blog (`UltimosArticulos.astro`): los tres más recientes sin repetir el del destacado. Incluye un cuarto oculto para que el script pueda cambiar cuál se excluye.
-3. Franja compacta «Escucha, mira y lee» (`FranjaRecursos.astro`): podcast, radio, charlas en YouTube y revista (portada y enlace del último número, o «Próximamente» si no hay ninguno), con enlace a `/recursos`.
+3. Franja compacta «Escucha, mira y lee» (`FranjaRecursos.astro`): podcast, radio, charlas en YouTube (a `/recursos#conferencias`) y revista (portada y enlace del último número, o «Próximamente» si no hay ninguno), con enlace a `/recursos`.
 4. Banda final «Colabora» (`BandaColabora.astro`), a todo el ancho: una línea, una frase y el botón «Quiero colaborar» a `/colabora`.
 5. Pie con contacto (correo y WhatsApp) y redes: Instagram, Facebook, TikTok, YouTube, LinkedIn, X.
 
