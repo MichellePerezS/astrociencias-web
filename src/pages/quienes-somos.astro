@@ -36,7 +36,7 @@ const numero = (i: number) => String(i + 1).padStart(2, "0");
   <!-- 1. Cabecera -->
   <section class="contenedor encabezado">
     <div class="titulos">
-      <p class="etiqueta">// {cabecera.etiqueta}</p>
+      <p class="etiqueta">{cabecera.etiqueta}</p>
       <h1>{cabecera.titulo}</h1>
       <p class="entradilla">{cabecera.lema}</p>
     </div>
@@ -230,7 +230,8 @@ const numero = (i: number) => String(i + 1).padStart(2, "0");
   }
 
   .datos dt {
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
+    font-weight: 600;
     font-size: 12px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -439,7 +440,8 @@ const numero = (i: number) => String(i + 1).padStart(2, "0");
   }
 
   .estado {
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
+    font-weight: 600;
     font-size: 12px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -460,7 +462,7 @@ const numero = (i: number) => String(i + 1).padStart(2, "0");
   }
 
   .equipo .detalle {
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
     font-size: 13px;
     color: var(--texto-suave);
   }
@@ -549,7 +551,7 @@ const numero = (i: number) => String(i + 1).padStart(2, "0");
 
   .persona .cargo {
     margin-top: 4px;
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
     font-size: 13px;
     color: var(--azul);
   }
@@ -568,7 +570,7 @@ const numero = (i: number) => String(i + 1).padStart(2, "0");
     padding: 32px;
     background: var(--cosmos-3);
     border: 1px solid var(--linea-fuerte);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
   }
 
   .llamada p {

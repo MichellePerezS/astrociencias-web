@@ -34,7 +34,7 @@ const aprobados = borradores
 <Base title="Revisión" description="Cola de revisión del equipo editorial de ACE.">
   <section class="contenedor encabezado">
     <a href="/escribir" class="volver">← Volver a la lista</a>
-    <p class="etiqueta">// Zona privada · Editor</p>
+    <p class="etiqueta">Zona privada · Editor</p>
     <h1>Cola de revisión</h1>
     <p class="intro">
       Abre un borrador para leerlo y editarlo. Desde el editor puedes aprobarlo o devolverlo al autor
@@ -152,7 +152,10 @@ const aprobados = borradores
   }
 
   .cuenta {
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
     font-size: 13px;
     color: var(--dorado);
     border: 1px solid var(--linea-fuerte);
@@ -203,7 +206,10 @@ const aprobados = borradores
   }
 
   .sin-ficha {
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
     font-size: 12px;
     color: var(--error);
     border: 1px solid;
@@ -215,9 +221,11 @@ const aprobados = borradores
 
   .marca {
     margin-left: 8px;
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     font-size: 12px;
-    font-weight: 400;
+    font-weight: 600;
     color: var(--dorado);
   }
 
@@ -248,7 +256,7 @@ const aprobados = borradores
   }
 
   .lista span {
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
     font-size: 13px;
     color: var(--texto-tenue);
   }

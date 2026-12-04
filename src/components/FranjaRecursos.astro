@@ -28,7 +28,7 @@ const items = EN_PORTADA.map(({ id, nombre, linea, href, interno = false }) => {
       ...item,
       href: urlEdicion(ultimaEdicion),
       linea: `${numeroEdicion(ultimaEdicion)} · ${ultimaEdicion.data.periodo}`,
-      portada: ultimaEdicion.data.portada,
+      portada: ultimaEdicion.data.portada ?? null,
       interno: true,
     };
   }
@@ -213,9 +213,10 @@ const items = EN_PORTADA.map(({ id, nombre, linea, href, interno = false }) => {
   }
 
   .linea.pronto {
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
+    font-weight: 600;
     font-size: 12px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--dorado);
   }

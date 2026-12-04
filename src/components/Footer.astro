@@ -81,11 +81,11 @@ const iconoWhatsapp = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-
           </a>
         </li>
         <li>
-          <a href={whatsapp.href}>
+          <a href={whatsapp.href} target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
               <path d={iconoWhatsapp} fill="currentColor"></path>
             </svg>
-            <span><span class="oculto">WhatsApp: </span>{whatsapp.texto}</span>
+            <span><span class="oculto">WhatsApp: </span>{whatsapp.texto}<span class="oculto"> (se abre en una pestaña nueva)</span></span>
           </a>
         </li>
       </ul>
@@ -97,7 +97,13 @@ const iconoWhatsapp = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-
         {
           redes.map((r) => (
             <li>
-              <a href={r.href} aria-label={`${r.nombre} de AstroCiencias Ecuador`} title={r.nombre}>
+              <a
+                href={r.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${r.nombre} de AstroCiencias Ecuador (se abre en una pestaña nueva)`}
+                title={r.nombre}
+              >
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
                   <path d={r.icono} fill="currentColor" />
                 </svg>
@@ -142,7 +148,7 @@ const iconoWhatsapp = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-
   }
 
   .lema {
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
     font-size: 13px;
     color: var(--texto-tenue);
   }
@@ -153,9 +159,10 @@ const iconoWhatsapp = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-
     gap: 12px;
   }
 
+  /* «Contacto» y «Redes»: etiquetas (.etiqueta), no títulos. */
   .bloque h2 {
     margin: 0;
-    font-weight: 400;
+    font-weight: 600;
   }
 
   ul {

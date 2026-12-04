@@ -16,7 +16,7 @@
   gap: 8px 16px;
   padding: 10px 0;
   background: var(--cosmos);
-  font-family: var(--font-mono);
+  font-family: var(--font-texto);
   font-size: 13px;
   color: var(--texto-suave);
 }
@@ -48,7 +48,7 @@
 .hoja {
   background: var(--papel);
   color: var(--tinta);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: clamp(20px, 5vw, 56px);
   display: flex;
   flex-direction: column;
@@ -64,9 +64,10 @@
 .hoja label,
 .hoja legend,
 .hoja .etiqueta-campo {
-  font-family: var(--font-mono);
+  font-family: var(--font-texto);
+  font-weight: 600;
   font-size: 12px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--tinta-tenue);
   padding: 0;
@@ -152,7 +153,7 @@
   font-weight: 600;
   color: var(--papel) !important;
   background: var(--enlace);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   padding: 10px 18px !important;
   cursor: pointer;
 }
@@ -308,7 +309,10 @@
 }
 
 .estado-revision {
-  font-family: var(--font-mono);
+  font-family: var(--font-texto);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
   font-size: 12px;
   padding: 2px 8px;
   border: 1px solid;
@@ -331,7 +335,10 @@
 }
 
 .comentario-revision figcaption {
-  font-family: var(--font-mono);
+  font-family: var(--font-texto);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
   font-size: 12px;
   color: var(--dorado);
   margin-bottom: 6px;
@@ -392,11 +399,12 @@
 }
 
 .firma-etiqueta {
-  font-family: var(--font-mono);
+  font-family: var(--font-texto);
+  font-weight: 600;
   font-size: 12px;
   color: var(--dorado);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
 }
 
 .firma-sin-ficha strong { color: var(--error); }

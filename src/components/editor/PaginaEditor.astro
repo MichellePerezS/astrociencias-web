@@ -28,7 +28,7 @@ const fechaHora = (iso: string) =>
   <section class="contenedor marco">
     <div class="cabecera">
       <a href="/escribir" class="volver">← Volver a la lista</a>
-      <p class="etiqueta">// {titulo}</p>
+      <p class="etiqueta">{titulo}</p>
       {nota && <p class="nota">{nota}</p>}
     </div>
     <EditorArticulo client:only="react" inicial={datos} />

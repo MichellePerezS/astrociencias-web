@@ -91,7 +91,7 @@ const autorVinculado = usuario.autor ? autores.get(usuario.autor) : undefined;
 <Base title="Escribir" description="Zona privada del equipo editorial de ACE.">
   <section class="contenedor encabezado">
     <div class="titulo">
-      <p class="etiqueta">// Zona privada · {esEditor ? "Editor" : "Autor"}</p>
+      <p class="etiqueta">Zona privada · {esEditor ? "Editor" : "Autor"}</p>
       <h1>{esEditor ? "Todos los artículos" : "Tus artículos"}</h1>
       <p class="sesion">
         Has entrado como <strong>{usuario.nombre}</strong>
@@ -245,7 +245,7 @@ const autorVinculado = usuario.autor ? autores.get(usuario.autor) : undefined;
   }
 
   .resumen {
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
     font-size: 13px;
     color: var(--texto-tenue);
   }
@@ -293,7 +293,10 @@ const autorVinculado = usuario.autor ? autores.get(usuario.autor) : undefined;
   }
 
   .estado {
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
     font-size: 12px;
     padding: 2px 8px;
     border-radius: var(--radius-sm);
@@ -328,7 +331,10 @@ const autorVinculado = usuario.autor ? autores.get(usuario.autor) : undefined;
   }
 
   .comentario span {
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
     font-size: 12px;
     color: var(--dorado);
   }

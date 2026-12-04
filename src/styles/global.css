@@ -16,6 +16,15 @@
   --dorado: #c6b99b;          /* detalles y etiquetas */
   --error: #f2b8a2;           /* mensajes de error sobre fondo oscuro */
 
+  /* Áreas (src/content/areas.ts): fondo de las tarjetas del blog sin imagen,
+     siempre con texto --texto encima. */
+  --area-astronomia: #133f6b;
+  --area-fisica: #0f4f55;
+  --area-biologia: #1e5236;
+  --area-tierra: #57401f;
+  --area-tecnologia: #3a4256;
+  --area-mujer: #5e2846;
+
   /* Modo lectura (artículos del blog, fondo blanco) */
   --papel: #ffffff;
   --tinta: #1a1a1a;           /* texto principal */
@@ -30,10 +39,10 @@
   --dorado-tinta: #7a6a48;    /* fechas y avisos sobre blanco */
   --crema: #fffdf7;           /* fondo de avisos */
 
-  /* Tipografías */
-  --font-titulos: "Space Grotesk", system-ui, sans-serif;
-  --font-texto: "Source Sans 3", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* Tipografías (@fontsource, importadas en Base.astro) */
+  --font-titulos: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif; /* títulos y botones */
+  --font-texto: "IBM Plex Sans", system-ui, sans-serif; /* texto y etiquetas */
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace; /* solo fechas, horas y código */
 
   /* Espacios y esquinas */
   --space-1: 4px;
@@ -42,9 +51,8 @@
   --space-6: 24px;
   --space-12: 48px;
   --space-24: 96px;
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-sm: 6px; /* botones, campos e insignias */
+  --radius-md: 8px; /* tarjetas, paneles y la caja del formulario */
 
   --ancho-max: 1240px;
 }
@@ -106,10 +114,14 @@ a:hover {
   padding-inline: var(--space-6);
 }
 
+/* Antetítulos y etiquetas: IBM Plex Sans en mayúsculas, sin «//». Las
+   etiquetas propias de cada componente repiten estas cuatro propiedades
+   (familia, peso, mayúsculas y espaciado). */
 .etiqueta {
-  font-family: var(--font-mono);
+  font-family: var(--font-texto);
+  font-weight: 600;
   font-size: 13px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--dorado);
   text-transform: uppercase;
 }
@@ -121,7 +133,7 @@ a:hover {
   font-size: 16px;
   text-decoration: none;
   padding: 14px 24px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   transition: background 0.15s, border-color 0.15s;
 }
 

@@ -17,15 +17,16 @@ export const numeroEdicion = (edicion: Edicion) => `N.º ${edicion.data.numero}`
 export const urlEdicion = (edicion: Edicion) => `/recursos/revista/${edicion.id}`;
 
 /**
- * Extracto para las tarjetas: el primer párrafo del texto (sin títulos ni
- * listas), sin la sintaxis de Markdown y recortado a `max` caracteres.
+ * Extracto para las tarjetas: el primer párrafo del texto (sin títulos, listas
+ * ni párrafos que son solo un enlace, como «Descargar en ResearchGate»), sin la
+ * sintaxis de Markdown y recortado a `max` caracteres.
  */
 export function extracto(markdown = "", max = 150): string {
   const parrafo =
     markdown
       .split(/\n\s*\n/)
       .map((b) => b.trim())
-      .find((b) => b && !/^(#|[-*+] |\d+\. |>)/.test(b)) ?? "";
+      .find((b) => b && !/^(#|[-*+] |\d+\. |>)/.test(b) && !/^\[[^\]]*\]\([^)]*\)$/.test(b)) ?? "";
 
   const texto = parrafo
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")

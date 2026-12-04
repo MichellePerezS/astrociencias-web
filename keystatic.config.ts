@@ -181,6 +181,10 @@ export default config({
           label: "Enlace de inscripción (opcional)",
           description: "Si lo pones, se muestra el botón «Inscribirme».",
         }),
+        video: fields.url({
+          label: "Grabación (opcional)",
+          description: "Enlace al vídeo (p. ej. YouTube). Cuando el evento termine, se muestra el botón «Ver la grabación».",
+        }),
         area: fields.select({
           label: "Área",
           options: AREAS.map((a) => ({ label: a, value: a })),
@@ -246,9 +250,9 @@ export default config({
         }),
         portada: fields.image({
           label: "Portada",
+          description: "Si no la hay, se muestra un sustituto con el número.",
           directory: "public/images/revista",
           publicPath: "/images/revista/",
-          validation: { isRequired: true },
         }),
         portadaAlt: fields.text({
           label: "Texto alternativo de la portada",

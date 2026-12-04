@@ -15,7 +15,7 @@ const articulosDe = (id: string) => articulos.filter((a) => a.data.autor.id === 
   description="Las personas que escriben el blog de AstroCiencias Ecuador."
 >
   <section class="contenedor encabezado">
-    <p class="etiqueta">// Autores</p>
+    <p class="etiqueta">Autores</p>
     <h1>Quién escribe en el blog</h1>
     <p class="entradilla">
       Equipo y voluntariado de ACE que divulgan ciencia desde Ecuador.
@@ -101,7 +101,7 @@ const articulosDe = (id: string) => articulos.filter((a) => a.data.autor.id === 
     gap: 20px;
     background: var(--cosmos-2);
     border: 1px solid var(--linea);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     padding: var(--space-6);
     scroll-margin-top: var(--space-6);
   }
@@ -140,7 +140,10 @@ const articulosDe = (id: string) => articulos.filter((a) => a.data.autor.id === 
   }
 
   .rol {
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
     font-size: 13px;
     color: var(--dorado);
   }
@@ -165,7 +168,7 @@ const articulosDe = (id: string) => articulos.filter((a) => a.data.autor.id === 
 
   .articulos h3 {
     font-size: 12px;
-    font-weight: 400;
+    font-weight: 600;
   }
 
   ul {

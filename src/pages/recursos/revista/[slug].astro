@@ -36,12 +36,21 @@ const numero = numeroEdicion(edicion);
 
     <div class="fila">
       <div class="portada">
-        <img src={portada} alt={portadaAlt || `Portada de la revista Astro&Ciencias ${numero}`} />
+        {
+          portada ? (
+            <img src={portada} alt={portadaAlt || `Portada de la revista Astro&Ciencias ${numero}`} />
+          ) : (
+            <div class="sin-portada" aria-hidden="true">
+              <span>Astro&amp;Ciencias</span>
+              <strong>{numero}</strong>
+            </div>
+          )
+        }
       </div>
 
       <div class="texto">
         <header class="cabecera">
-          <p class="etiqueta">// Revista Astro&Ciencias</p>
+          <p class="etiqueta">Revista Astro&Ciencias</p>
           <p class="meta">
             <span class:list={["numero", { vigente }]}>{vigente ? `Edición vigente · ${numero}` : numero}</span>
             <span>{periodo}</span>
@@ -121,6 +130,36 @@ const numero = numeroEdicion(edicion);
     background: var(--cosmos-3);
   }
 
+  /* Números sin portada: nombre de la revista y número, en proporción A4. */
+  .sin-portada {
+    aspect-ratio: 210 / 297;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--linea);
+    border-radius: var(--radius-md);
+    background: var(--cosmos-3);
+  }
+
+  .sin-portada span {
+    font-family: var(--font-texto);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dorado);
+  }
+
+  .sin-portada strong {
+    font-family: var(--font-titulos);
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--texto);
+  }
+
   .texto {
     display: flex;
     flex-direction: column;
@@ -143,9 +182,10 @@ const numero = numeroEdicion(edicion);
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 16px;
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
+    font-weight: 600;
     font-size: 13px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--texto-suave);
   }

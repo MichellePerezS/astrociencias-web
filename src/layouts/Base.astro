@@ -1,6 +1,18 @@
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+// Tipografías servidas desde el propio sitio (@fontsource, sin Google Fonts):
+// solo el subconjunto latino (incluye á, ñ, ¿, «») y los pesos que se usan.
+// IBM Plex Sans Condensed: títulos y botones. IBM Plex Sans: texto y
+// etiquetas. IBM Plex Mono: solo fechas, horas y código.
+import "@fontsource/ibm-plex-sans-condensed/latin-500.css";
+import "@fontsource/ibm-plex-sans-condensed/latin-600.css";
+import "@fontsource/ibm-plex-sans-condensed/latin-700.css";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-400-italic.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
 import "../styles/global.css";
 
 interface Props {
@@ -35,13 +47,6 @@ const tituloCompleto =
     <title>{tituloCompleto}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" href="/escudo.png" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
     <Header />

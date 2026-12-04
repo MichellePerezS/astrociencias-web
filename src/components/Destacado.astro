@@ -18,7 +18,7 @@ const etiqueta = tipo === "evento" ? "Próximo evento" : "Destacado";
 ---
 
 <section class="contenedor destacado" aria-labelledby={idTitulo}>
-  <p class="etiqueta">// {etiqueta}</p>
+  <p class="etiqueta">{etiqueta}</p>
 
   <article class="tarjeta">
     <div class="imagen">
@@ -65,7 +65,7 @@ const etiqueta = tipo === "evento" ? "Próximo evento" : "Destacado";
     grid-template-columns: 1fr;
     background: var(--cosmos-2);
     border: 1px solid var(--linea);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     overflow: hidden;
   }
 
@@ -112,9 +112,10 @@ const etiqueta = tipo === "evento" ? "Próximo evento" : "Destacado";
   }
 
   .categoria {
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
+    font-weight: 600;
     font-size: 13px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--dorado);
   }
@@ -139,7 +140,7 @@ const etiqueta = tipo === "evento" ? "Próximo evento" : "Destacado";
     display: flex;
     flex-wrap: wrap;
     gap: 4px 8px;
-    font-family: var(--font-mono);
+    font-family: var(--font-texto);
     font-size: 13px;
     color: var(--texto-tenue);
   }

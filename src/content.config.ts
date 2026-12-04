@@ -47,7 +47,8 @@ const revista = defineCollection({
     titulo: z.string(),
     periodo: z.string(),
     fecha: z.coerce.date(),
-    portada: z.string(),
+    // Opcional: algunos números antiguos no tienen portada (se muestra un sustituto).
+    portada: z.string().nullish(),
     portadaAlt: z.string().nullish(),
     enlace: z.string().url(),
   }),
@@ -72,6 +73,8 @@ const eventos = defineCollection({
     lugar: z.string().nullish(),
     enlaceEnLinea: z.string().url().nullish(),
     inscripcion: z.string().url().nullish(),
+    // Grabación: botón «Ver la grabación» cuando el evento ya terminó.
+    video: z.string().url().nullish(),
     area: z.enum(AREAS),
     portada: z.string().nullish(),
     portadaAlt: z.string().nullish(),
