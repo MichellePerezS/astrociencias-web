@@ -8,7 +8,7 @@ imagen: "/images/blog/flisol-quito-2023/portada.webp"
 imagenAlt: "Tres integrantes de AstroCiencias Ecuador junto a nuestro stand en el FLISoL Quito 2023, con un proyector y carteles con el logo."
 borrador: false
 equipos:
-  - quito
+  - norte
 ---
 
 El sábado 22 de abril, desde las 08:30, estuvimos en el FLISoL Quito 2023 con charlas de varias temáticas científicas.

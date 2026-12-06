@@ -7,7 +7,7 @@ import { horaLocal } from "./lib/hora-ecuador";
 // Este esquema debe coincidir con keystatic.config.ts.
 // Los campos opcionales aceptan null porque Keystatic guarda así los campos vacíos.
 
-// Equipos regionales: lista de equipos a los que se puede asociar un artículo
+// Equipos: lista de equipos a los que se puede asociar un artículo
 // o un evento (campo `equipos`, opcional). Keystatic guarda [] o nada.
 const equiposAsociados = z
   .array(reference("equipos"))
@@ -45,7 +45,7 @@ const autores = defineCollection({
   }),
 });
 
-// Equipos regionales (src/content/equipos/<slug>.yaml), igual que en
+// Equipos de ACE (src/content/equipos/<slug>.yaml), igual que en
 // keystatic.config.ts. Solo el nombre es obligatorio.
 const equipos = defineCollection({
   loader: glob({ pattern: "**/*.yaml", base: "./src/content/equipos" }),
@@ -54,8 +54,8 @@ const equipos = defineCollection({
     // Orden en /equipos (de menor a mayor); sin orden, al final.
     orden: z.number().int().nullish(),
     region: z.string().nullish(),
-    // Estado (lo muestra «Quiénes somos»); `sin-indicar` o vacío: no se muestra.
-    estado: z.enum(["activo", "planificacion", "sin-indicar"]).nullish(),
+    // Presencial o virtual (insignia en las tarjetas, la página y «Quiénes somos»).
+    tipo: z.enum(["presencial", "virtual"]),
     descripcion: z.string().nullish(),
     foto: z.string().nullish(),
     fotoAlt: z.string().nullish(),

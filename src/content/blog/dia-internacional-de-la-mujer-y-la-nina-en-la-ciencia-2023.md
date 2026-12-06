@@ -8,8 +8,8 @@ imagen: "/images/blog/dia-internacional-de-la-mujer-y-la-nina-en-la-ciencia-2023
 imagenAlt: "Captura de la transmisión en YouTube: cinco mujeres sentadas a una mesa delante del cartel de AstroCiencias Ecuador."
 borrador: false
 equipos:
-  - quito
-  - cuenca
+  - norte
+  - sur
 ---
 
 En febrero de 2023 hicimos por primera vez una actividad a la vez presencial y transmitida por YouTube. Fue una charla por el 11 de febrero, Día Internacional de la Mujer y la Niña en la Ciencia, con dos invitadas: la obstetra Gabriela Jaya, dedicada a la educación, la ciencia y la investigación en temas de salud, y la ingeniera en Biotecnología Dayana Herrería.

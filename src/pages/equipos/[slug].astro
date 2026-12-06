@@ -1,10 +1,12 @@
 ---
-// Página de un equipo regional: foto (con crédito), región, coordinación y
+// Página de un equipo (presencial o virtual): foto (con crédito), región, coordinación y
 // descripción, y automáticamente sus eventos y artículos (campo `equipos` de
 // cada uno), del más reciente al más antiguo.
 import Base from "../../layouts/Base.astro";
 import TarjetaEvento from "../../components/TarjetaEvento.astro";
 import TarjetaArticulo from "../../components/TarjetaArticulo.astro";
+import IconoEquipo from "../../components/IconoEquipo.astro";
+import TipoEquipo from "../../components/TipoEquipo.astro";
 import { esProximo } from "../../lib/eventos";
 import {
   articulosDelEquipo,
@@ -24,17 +26,17 @@ interface Props {
 }
 
 const { equipo } = Astro.props;
-const { nombre, region, descripcion, foto, fotoAlt, fotoCredito, coordinacion } = equipo.data;
+const { nombre, tipo, region, descripcion, foto, fotoAlt, fotoCredito, coordinacion } = equipo.data;
 const eventos = await eventosDelEquipo(equipo);
 const articulos = await articulosDelEquipo(equipo);
 const texto = parrafos(descripcion);
 ---
 
-<Base title={`Equipo ${nombre}`} description={texto[0] ?? `Equipo ${nombre} de AstroCiencias Ecuador.`}>
+<Base title={nombre} description={texto[0] ?? `${nombre} de AstroCiencias Ecuador.`}>
   <article class="contenedor equipo">
     <a href="/equipos" class="volver">← Volver a equipos</a>
 
-    <header class:list={["cabecera", { "con-foto": foto }]}>
+    <header class:list={["cabecera", { "con-foto": foto, "sin-foto": !foto }]}>
       {
         foto && (
           <figure class="foto">
@@ -44,7 +46,7 @@ const texto = parrafos(descripcion);
         )
       }
       <div class="texto">
-        <p class="etiqueta">Equipo regional</p>
+        <TipoEquipo tipo={tipo} />
         <h1>{nombre}</h1>
         {region && <p class="region">{region}</p>}
         {
@@ -56,6 +58,13 @@ const texto = parrafos(descripcion);
         }
         {texto.map((p) => <p class="descripcion">{p}</p>)}
       </div>
+      {
+        !foto && (
+          <div class="panel-icono" aria-hidden="true">
+            <IconoEquipo equipo={equipo.id} />
+          </div>
+        )
+      }
     </header>
 
     <section class="bloque" aria-labelledby="eventos-titulo">
@@ -119,6 +128,23 @@ const texto = parrafos(descripcion);
     .cabecera.con-foto {
       grid-template-columns: 6fr 5fr;
     }
+
+    .cabecera.sin-foto {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+    }
+  }
+
+  /* Sin foto: la ilustración del equipo en un panel (src/components/IconoEquipo.astro). */
+  .panel-icono {
+    padding: 40px 24px 16px;
+    background: var(--cosmos-2);
+    border: 1px solid var(--linea);
+    border-radius: var(--radius-md);
+  }
+
+  .panel-icono:empty {
+    display: none;
   }
 
   .foto {

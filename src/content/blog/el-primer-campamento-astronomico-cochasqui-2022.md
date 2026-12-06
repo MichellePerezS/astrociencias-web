@@ -8,7 +8,7 @@ imagen: "/images/blog/el-primer-campamento-astronomico-cochasqui-2022/portada.we
 imagenAlt: "Participantes del Campamento Astronómico Cochasquí 2022 posan con dos telescopios en el césped, con carpas y árboles al fondo."
 borrador: false
 equipos:
-  - quito
+  - norte
 ---
 
 La invitación de Carlos Silvera a «animarnos a ir, a ver si nos conocemos y nos integramos más en esta comunidad astronómica, y disfrutar de la compañía y de la observación astronómica en el Campamento Astronómico Cochasquí 2022» fue un sueño hecho realidad: la pandemia nos había retrasado en nuestro afán de aprender más sobre el cosmos de forma práctica y presencial.

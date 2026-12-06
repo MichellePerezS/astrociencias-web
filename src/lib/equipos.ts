@@ -1,4 +1,4 @@
-// Equipos regionales (colección `equipos`, src/content/equipos/<slug>.yaml) y
+// Equipos de ACE, presenciales y virtuales (colección `equipos`, src/content/equipos/<slug>.yaml) y
 // lo que se les asocia: artículos y eventos con el campo `equipos`.
 import { getCollection, getEntries, type CollectionEntry } from "astro:content";
 import { articulosPublicados, type Articulo } from "./blog";
@@ -12,6 +12,12 @@ export async function todosLosEquipos(): Promise<Equipo[]> {
   const orden = (e: Equipo) => e.data.orden ?? Number.POSITIVE_INFINITY;
   return equipos.sort((a, b) => orden(a) - orden(b) || a.data.nombre.localeCompare(b.data.nombre, "es"));
 }
+
+/** Texto de la insignia de cada tipo de equipo. */
+export const TIPOS: Record<Equipo["data"]["tipo"], string> = {
+  presencial: "Presencial",
+  virtual: "Virtual",
+};
 
 /** Dirección de la página de un equipo. */
 export const urlEquipo = (equipo: Equipo) => `/equipos/${equipo.id}`;

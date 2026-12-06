@@ -8,7 +8,7 @@ imagen: "/images/blog/introduccion-a-la-astronomia-en-la-unidad-educativa-borja-
 imagenAlt: "El Ing. Rafael Salinas da la charla con micrófono, junto a una diapositiva con el esquema de un telescopio."
 borrador: false
 equipos:
-  - cuenca
+  - sur
 ---
 
 El lunes 10 de abril, nuestro segundo subdirector, el Ing. Rafael Salinas, nos representó en la Unidad Educativa Borja de Cuenca con una charla de introducción a la astronomía para alumnos de primaria.

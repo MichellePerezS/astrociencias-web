@@ -8,7 +8,7 @@ imagen: "/images/blog/de-la-astronomia-y-la-ciencia-a-la-ingenieria-y-la-industr
 imagenAlt: "La Ing. Michelle Herrera en el atril del auditorio de la ESPE, junto a la pantalla con el título de la charla."
 borrador: false
 equipos:
-  - quito
+  - norte
 ---
 
 El miércoles 15 de febrero, nuestra tercera subdirectora, la Ing. Michelle Herrera, participó en la apertura de la IEEE Week en la ESPE (Quito) con la charla «De la astronomía y la ciencia a la ingeniería y la industria».

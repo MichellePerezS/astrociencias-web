@@ -84,7 +84,7 @@ export default config({
         }),
         equipos: fields.multiRelationship({
           label: "Equipos (opcional)",
-          description: "Equipos regionales relacionados. Aparece en la página de cada equipo.",
+          description: "Equipos relacionados. Aparece en la página de cada equipo.",
           collection: "equipos",
         }),
         imagen: fields.image({
@@ -137,7 +137,7 @@ export default config({
       },
     }),
 
-    // Equipos regionales. Esquema igual que la colección `equipos` de
+    // Equipos de ACE (presenciales y virtuales). Esquema igual que la colección `equipos` de
     // src/content.config.ts. Los artículos y eventos los citan en `equipos`.
     equipos: collection({
       label: "Equipos",
@@ -158,16 +158,15 @@ export default config({
           label: "Orden (opcional)",
           description: "Posición en la página de equipos: 1 va primero. Sin orden, al final.",
         }),
-        region: fields.text({ label: "Región o ciudades (opcional)", description: "Por ejemplo, «Latacunga, Ambato y Riobamba»." }),
-        estado: fields.select({
-          label: "Estado",
-          description: "Se muestra en «Quiénes somos».",
+        region: fields.text({ label: "Región o ciudades (opcional)", description: "Ciudades o provincias que abarca. Déjalo vacío si aún no están definidas." }),
+        tipo: fields.select({
+          label: "Tipo",
+          description: "Se muestra como insignia en las tarjetas, la página del equipo y «Quiénes somos».",
           options: [
-            { label: "Sin indicar", value: "sin-indicar" },
-            { label: "Equipo activo", value: "activo" },
-            { label: "En planificación", value: "planificacion" },
+            { label: "Presencial", value: "presencial" },
+            { label: "Virtual", value: "virtual" },
           ],
-          defaultValue: "sin-indicar",
+          defaultValue: "presencial",
         }),
         descripcion: fields.text({
           label: "Descripción breve (opcional)",
@@ -248,7 +247,7 @@ export default config({
         }),
         equipos: fields.multiRelationship({
           label: "Equipos (opcional)",
-          description: "Equipos regionales relacionados. Aparece en la página de cada equipo.",
+          description: "Equipos relacionados. Aparece en la página de cada equipo.",
           collection: "equipos",
         }),
         portada: fields.image({
@@ -381,7 +380,7 @@ export default config({
             }),
           },
           {
-            label: "Presencia a nivel nacional",
+            label: "Nuestros equipos",
             description: "Los equipos se editan en «Contenido» → «Equipos».",
           },
         ),

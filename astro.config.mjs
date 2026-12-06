@@ -88,6 +88,17 @@ const empaquetarDependencias = {
 // Todas las páginas se generan estáticas; solo el panel de Keystatic
 // (/keystatic y /api/keystatic) se ejecuta en una función de Netlify.
 export default defineConfig({
+  // Direcciones antiguas de equipos (antes de reorganizarlos en Norte, Centro,
+  // Sur, Redes Sociales e Internacionales). El adaptador de Netlify las convierte
+  // en redirecciones 301. /equipos/internacionales sigue existiendo.
+  redirects: {
+    "/equipos/quito": "/equipos/norte",
+    "/equipos/cuenca": "/equipos/sur",
+    "/equipos/guayaquil": "/equipos",
+    "/equipos/sierra-norte": "/equipos",
+    "/equipos/sierra-centro": "/equipos",
+    "/equipos/manabi": "/equipos",
+  },
   integrations: [react(), keystatic(), empaquetarDependencias],
   adapter: netlify({
     // Solo afecta a `astro dev`. No usamos Edge Functions y su emulación

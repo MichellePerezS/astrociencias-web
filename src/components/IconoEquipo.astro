@@ -1,0 +1,127 @@
+---
+// Ilustración de línea de cada equipo, para las tarjetas y páginas de equipos
+// sin foto. Decorativa (aria-hidden). Todas en el mismo lienzo (320 × 80, unos
+// 72 px de alto) y con el mismo trazo; dorado y azul de la marca.
+// - Equipos presenciales (norte, centro, sur): contorno simplificado del
+//   Ecuador continental con su tercio (por latitud) resaltado en dorado.
+// - redes-sociales: bocadillo de chat y el símbolo de compartir.
+// - internacionales: globo terráqueo con una órbita.
+// Si el equipo no tiene ilustración (uno nuevo), no se muestra nada.
+
+interface Props {
+  equipo: string; // id del equipo (nombre de archivo en src/content/equipos)
+  class?: string;
+}
+
+const { equipo, class: clase } = Astro.props;
+
+// Contorno propio y simplificado del Ecuador continental (sin Galápagos),
+// proyectado al lienzo desde unas 30 coordenadas aproximadas.
+const ECUADOR =
+  "M151 4 L142.6 9.3 L137.6 13 L138.2 19.5 L133.7 27 L130.5 30.9 L128.4 32.6 L129.8 37.6 L127.5 44.9 L134.2 49.9 L139.8 50.5 L141 53.8 L138.7 56.6 L135.9 58.3 L137.6 65 L143.2 69.5 L146.6 71.8 L149.9 76.2 L154.4 71.8 L156.6 59.4 L163.4 53.8 L176.8 49.4 L188 38.2 L192.5 30.9 L191.4 21.4 L184.6 19.1 L179 16.9 L167.8 15.8 L164.5 10.7 L157.8 6.8 Z";
+
+// Tercios por latitud: límites en el lienzo (de arriba abajo).
+const CORTES = [28.1, 52.2];
+const TERCIOS: Record<string, [number, number]> = {
+  norte: [0, CORTES[0]],
+  centro: [CORTES[0], CORTES[1]],
+  sur: [CORTES[1], 80],
+};
+
+/** Circunferencia como trazo. */
+const circulo = (cx: number, cy: number, r: number) =>
+  `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`;
+
+const tercio = TERCIOS[equipo];
+// Ids únicos: puede haber varias ilustraciones en la misma página.
+const uid = `icono-${equipo}-${Math.random().toString(36).slice(2, 8)}`;
+const conIlustracion = Boolean(tercio) || equipo === "redes-sociales" || equipo === "internacionales";
+---
+
+{
+  conIlustracion && (
+    <svg class:list={["icono", clase]} viewBox="0 0 320 80" aria-hidden="true" focusable="false">
+      {tercio && (
+        <>
+          <defs>
+            <clipPath id={`${uid}-pais`}>
+              <path d={ECUADOR} />
+            </clipPath>
+            <clipPath id={`${uid}-tercio`}>
+              <rect x="0" y={tercio[0]} width="320" height={tercio[1] - tercio[0]} />
+            </clipPath>
+          </defs>
+          <g clip-path={`url(#${uid}-pais)`}>
+            <rect class="relleno" x="0" y={tercio[0]} width="320" height={tercio[1] - tercio[0]} />
+            <path class="azul" d={CORTES.map((y) => `M100 ${y} H220`).join(" ")} />
+          </g>
+          <path class="azul" d={ECUADOR} />
+          <path class="oro" d={ECUADOR} clip-path={`url(#${uid}-tercio)`} />
+        </>
+      )}
+
+      {equipo === "redes-sociales" && (
+        <>
+          <path
+            class="oro"
+            d="M112 8 H164 A8 8 0 0 1 172 16 V48 A8 8 0 0 1 164 56 H134 L120 72 L122 56 H112 A8 8 0 0 1 104 48 V16 A8 8 0 0 1 112 8 Z"
+          />
+          <circle class="punto-oro" cx="126" cy="32" r="3" />
+          <circle class="punto-oro" cx="138" cy="32" r="3" />
+          <circle class="punto-oro" cx="150" cy="32" r="3" />
+          <path class="azul" d={`M197 47 L215 37 M197 53 L215 63 ${circulo(192, 50, 6)} ${circulo(220, 34, 6)} ${circulo(220, 66, 6)}`} />
+        </>
+      )}
+
+      {equipo === "internacionales" && (
+        <>
+          <path
+            class="oro"
+            d={`${circulo(160, 42, 34)} M160 8 A14 34 0 0 0 160 76 A14 34 0 0 0 160 8 M160 8 V76 M128.2 30 H191.8 M126 42 H194 M128.2 54 H191.8`}
+          />
+          <path class="azul" d="M80 42 A80 15 0 1 0 240 42 A80 15 0 1 0 80 42" transform="rotate(-14 160 42)" />
+          <circle class="punto" cx="217.2" cy="17.8" r="3" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+<style>
+  .icono {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .oro,
+  .azul {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .oro {
+    stroke: var(--dorado);
+  }
+
+  .azul {
+    stroke: var(--azul);
+  }
+
+  .relleno {
+    fill: var(--dorado);
+    opacity: 0.8;
+  }
+
+  .punto {
+    fill: var(--azul);
+  }
+
+  .punto-oro {
+    fill: var(--dorado);
+  }
+</style>

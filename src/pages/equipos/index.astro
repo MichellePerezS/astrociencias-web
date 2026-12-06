@@ -1,18 +1,20 @@
 ---
-// Equipos regionales (colección «Equipos» de Keystatic): una tarjeta por
+// Equipos de ACE, presenciales y virtuales (colección «Equipos» de Keystatic): una tarjeta por
 // equipo. Sin foto, la tarjeta muestra el nombre sobre los colores de la marca
 // (como los números de la revista sin portada).
 import Base from "../../layouts/Base.astro";
+import IconoEquipo from "../../components/IconoEquipo.astro";
+import TipoEquipo from "../../components/TipoEquipo.astro";
 import { parrafos, todosLosEquipos, urlEquipo } from "../../lib/equipos";
 
 const equipos = await todosLosEquipos();
 ---
 
-<Base title="Equipos" description="Equipos regionales de AstroCiencias Ecuador.">
+<Base title="Equipos" description="Equipos presenciales y virtuales de AstroCiencias Ecuador.">
   <section class="contenedor encabezado">
     <p class="etiqueta">Quiénes somos</p>
     <h1>Equipos</h1>
-    <p class="entradilla">Los equipos regionales de AstroCiencias Ecuador.</p>
+    <p class="entradilla">Los equipos presenciales y virtuales de AstroCiencias Ecuador.</p>
   </section>
 
   <section class="contenedor bloque" aria-label="Equipos">
@@ -28,12 +30,16 @@ const equipos = await todosLosEquipos();
                     <img src={e.data.foto} alt="" loading="lazy" />
                   ) : (
                     <div class="sin-foto" aria-hidden="true">
-                      <span>AstroCiencias Ecuador</span>
-                      <strong>{e.data.nombre}</strong>
+                      <div class="rotulo">
+                        <span>AstroCiencias Ecuador</span>
+                        <strong>{e.data.nombre}</strong>
+                      </div>
+                      <IconoEquipo equipo={e.id} class="icono" />
                     </div>
                   )}
                 </div>
                 <div class="cuerpo">
+                  <TipoEquipo tipo={e.data.tipo} />
                   <h2>{e.data.nombre}</h2>
                   {e.data.region && <p class="region">{e.data.region}</p>}
                   {resumen && <p class="resumen">{resumen}</p>}
@@ -118,12 +124,23 @@ const equipos = await todosLosEquipos();
     height: 100%;
     display: flex;
     flex-direction: column;
+    padding: 16px 20px 14px;
+    text-align: center;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .rotulo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 16px;
-    text-align: center;
-    border-bottom: 1px solid var(--linea);
+  }
+
+  /* Ilustración del equipo, abajo (src/components/IconoEquipo.astro). */
+  .sin-foto :global(.icono) {
+    flex-shrink: 0;
   }
 
   .sin-foto span {

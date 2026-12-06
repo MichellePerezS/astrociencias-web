@@ -8,7 +8,7 @@ imagen: "/images/blog/dia-de-los-wawas-en-el-museo-interactivo-de-ciencia-de-qui
 imagenAlt: "Tres integrantes de AstroCiencias Ecuador en el Museo Interactivo de Ciencia, con Quito al fondo."
 borrador: false
 equipos:
-  - quito
+  - norte
 ---
 
 El 1 de junio, por el día de los niños, el Museo Interactivo de Ciencia (MIC) de Quito nos invitó a su Día de los Wawas.
