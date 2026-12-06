@@ -75,14 +75,19 @@ equipo:
       cargo: Subdirectora General
     - nombre: Ing. Alexandra Naranjo
       cargo: ' Tesorería y Finanzas '
+      foto: /images/equipo/equipo/personas/2/foto.jpeg
     - nombre: Prof. Gema Cedeño
       cargo: Subdirector/a General (Cargo Variales)
+      foto: /images/equipo/equipo/personas/3/foto.jpeg
     - nombre: Michelle Perez
       cargo: Coordinadora de Comunicación, Redes Sociales y Relaciones Públicas
+      foto: /images/equipo/equipo/personas/4/foto.jpeg
     - nombre: Miguel Angel Carrión
       cargo: Coordinador de Ciencias Astronómicas
+      foto: /images/equipo/equipo/personas/5/foto.jpg
     - nombre: Luis Pabón
       cargo: Coordinador de Ciencia y Tecnología
+      foto: /images/equipo/equipo/personas/6/foto.jpg
 llamada:
   titulo: ¿Te gustaría ser parte de nuestra comunidad?
   botonPrincipal:
