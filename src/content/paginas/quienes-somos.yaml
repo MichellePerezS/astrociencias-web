@@ -2,8 +2,8 @@ cabecera:
   etiqueta: Sobre nosotros
   titulo: Quiénes somos
   lema: >-
-    Divulgación científica en astronomía y más ciencias. Conectando el Universo y
-    las Ciencias con la Humanidad.
+    Divulgación científica en astronomía y más ciencias. Conectando el Universo
+    y las Ciencias con la Humanidad.
   datos:
     - etiqueta: Fundación
       valor: '2012'
@@ -26,8 +26,8 @@ historia:
     con invitados de distintas ramas de la ciencia. Desde entonces hemos seguido
     creciendo en otras redes sociales: YouTube, Instagram, X (Twitter) y,
     últimamente, TikTok. Además, contamos con una radio virtual en la plataforma
-    Zeno, donde compartimos el audio de nuestras charlas con música variada. Todo
-    esto con el propósito de divulgar la ciencia con un enfoque digital,
+    Zeno, donde compartimos el audio de nuestras charlas con música variada.
+    Todo esto con el propósito de divulgar la ciencia con un enfoque digital,
     utilizando la tecnología y la comunicación actual.
 mision:
   titulo: Nuestra misión
@@ -53,10 +53,14 @@ queHacemos:
   titulo: Qué hacemos
   actividades:
     - Participamos como invitados en escuelas, universidades e instituciones.
-    - Organizamos visitas a escuelas para compartir nuestros conocimientos astronómicos y científicos.
+    - >-
+      Organizamos visitas a escuelas para compartir nuestros conocimientos
+      astronómicos y científicos.
     - Organizamos campamentos astronómicos en distintos lugares de Ecuador.
     - Publicamos la revista trimestral de divulgación científica Astro&Ciencias.
-    - Editamos cada año un calendario astronómico con las mejores fotografías de nuestro concurso anual de astrofotografía.
+    - >-
+      Editamos cada año un calendario astronómico con las mejores fotografías de
+      nuestro concurso anual de astrofotografía.
     - Publicamos nuestro libro anual de efemérides astronómicas.
   cierre: >-
     Con el fin de promover la divulgación científica para Ecuador e
@@ -67,8 +71,18 @@ equipo:
   personas:
     - nombre: Carlos Silvera
       cargo: Fundador y director
+    - nombre: Est. de Biología Sheyla Cevallos
+      cargo: Subdirectora General
     - nombre: Ing. Alexandra Naranjo
-      cargo: Subdirectora
+      cargo: ' Tesorería y Finanzas '
+    - nombre: Prof. Gema Cedeño
+      cargo: Subdirector/a General (Cargo Variales)
+    - nombre: Michelle Perez
+      cargo: Coordinadora de Comunicación, Redes Sociales y Relaciones Públicas
+    - nombre: Miguel Angel Carrión
+      cargo: Coordinador de Ciencias Astronómicas
+    - nombre: Luis Pabón
+      cargo: Coordinador de Ciencia y Tecnología
 llamada:
   titulo: ¿Te gustaría ser parte de nuestra comunidad?
   botonPrincipal:
