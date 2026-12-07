@@ -3,6 +3,7 @@ import Base from "../../../layouts/Base.astro";
 import PaginaEditor from "../../../components/editor/PaginaEditor.astro";
 import { leerBorrador } from "../../../lib/borradores";
 import { datosFirma, firmaDe } from "../../../lib/firma";
+import { opcionesEventos } from "../../../lib/cronicas";
 import { accionesPermitidas, puedeEditar, ultimaDevolucion } from "../../../lib/flujo";
 
 export const prerender = false;
@@ -25,6 +26,10 @@ const devolucion = borrador?.estado === "devuelto" ? ultimaDevolucion(borrador.h
 const firma = borrador
   ? await firmaDe({ autor: borrador.publicacion?.autor ?? borrador.autor })
   : null;
+
+// Eventos para «Evento relacionado». Si el elegido ya no existe, se muestra «Ninguno».
+const eventos = await opcionesEventos();
+const evento = eventos.some((e) => e.id === borrador?.evento) ? borrador!.evento : null;
 ---
 
 {
@@ -41,6 +46,8 @@ const firma = borrador
         area: borrador.area,
         imagen: borrador.imagen,
         imagenAlt: borrador.imagenAlt,
+        evento,
+        eventos,
         contenido: borrador.contenido,
         actualizado: borrador.actualizado,
         estadoRevision: borrador.estado,

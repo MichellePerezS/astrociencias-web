@@ -8,7 +8,7 @@ export const prerender = false;
 const ESTADOS = { "no-encontrado": 404, conflicto: 409, "demasiado-grande": 413, bloqueado: 403 } as const;
 
 // Guarda los cambios de un borrador (guardado automático del editor).
-// Cuerpo: { version, titulo, resumen, area, imagen, imagenAlt, contenido }.
+// Cuerpo: { version, titulo, resumen, area, imagen, imagenAlt, evento, contenido }.
 export const PUT: APIRoute = async ({ params, request, locals }) => {
   let cuerpo: CambiosBorrador & { version?: unknown };
   try {

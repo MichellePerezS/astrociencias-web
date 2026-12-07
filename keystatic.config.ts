@@ -87,6 +87,11 @@ export default config({
           description: "Equipos relacionados. Aparece en la página de cada equipo.",
           collection: "equipos",
         }),
+        evento: fields.relationship({
+          label: "Evento relacionado (opcional)",
+          description: "Si el artículo trata de un evento (p. ej. su crónica). El artículo enlaza al evento y el evento al artículo.",
+          collection: "eventos",
+        }),
         imagen: fields.image({
           label: "Imagen destacada",
           directory: "public/images/blog",

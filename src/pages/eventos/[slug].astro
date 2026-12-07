@@ -8,6 +8,8 @@ import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import EquiposEtiquetas from "../../components/EquiposEtiquetas.astro";
 import { equiposDe } from "../../lib/equipos";
+import { cronicasDe } from "../../lib/cronicas";
+import { fechaLarga } from "../../lib/blog";
 import { MODALIDADES, cuando, esProximo, finDe, inicioDe, todosLosEventos, type Evento } from "../../lib/eventos";
 
 export async function getStaticPaths() {
@@ -24,6 +26,8 @@ const { titulo, modalidad, ciudad, lugar, enlaceEnLinea, inscripcion, video, are
   evento.data;
 const { Content } = await render(evento);
 const equipos = await equiposDe(evento);
+// Artículos publicados que citan este evento («Lee la crónica»).
+const cronicas = await cronicasDe(evento);
 const { fecha, horas } = cuando(evento);
 const proximo = esProximo(evento);
 const presencial = modalidad !== "en-linea";
@@ -107,6 +111,24 @@ const enLinea = modalidad !== "presencial" && enlaceEnLinea;
             </a>
           )}
         </div>
+
+        {
+          cronicas.length > 0 && (
+            <section class="cronicas" aria-labelledby="cronicas-titulo">
+              <h2 id="cronicas-titulo">{cronicas.length === 1 ? "Lee la crónica" : "Lee las crónicas"}</h2>
+              <ul>
+                {cronicas.map((a) => (
+                  <li>
+                    <a href={`/blog/${a.id}`}>{a.data.titulo}</a>
+                    <p>
+                      <time datetime={a.data.fecha.toISOString().slice(0, 10)}>{fechaLarga(a.data.fecha)}</time>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
 
         {
           evento.body?.trim() && (
@@ -285,6 +307,55 @@ const enLinea = modalidad !== "presencial" && enlaceEnLinea;
     border: 1px solid var(--linea-fuerte);
     border-radius: var(--radius-sm);
     padding: 6px 12px;
+  }
+
+  /* «Lee la crónica»: artículos del blog que citan este evento. */
+  .cronicas {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cronicas h2 {
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .cronicas ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cronicas li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 18px;
+    background: var(--cosmos-2);
+    border: 1px solid var(--linea);
+    border-left: 3px solid var(--dorado);
+    border-radius: var(--radius-md);
+  }
+
+  .cronicas a {
+    font-family: var(--font-titulos);
+    font-weight: 600;
+    font-size: 19px;
+    line-height: 1.3;
+  }
+
+  .cronicas p {
+    margin: 0;
+  }
+
+  .cronicas time {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--texto-suave);
   }
 
   /* Descripción de Keystatic. */

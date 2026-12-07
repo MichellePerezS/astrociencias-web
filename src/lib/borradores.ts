@@ -12,6 +12,7 @@
 import { getStore } from "@netlify/blobs";
 import { randomUUID } from "node:crypto";
 import { AREAS } from "../content/areas";
+import { existeEvento } from "./cronicas";
 import {
   estadoDe,
   estadoTras,
@@ -41,6 +42,8 @@ export interface Borrador {
   area: (typeof AREAS)[number] | null;
   imagen: string | null;
   imagenAlt: string;
+  /** Evento relacionado (id de src/content/eventos), opcional. */
+  evento: string | null;
   /** HTML ya limpio. */
   contenido: string;
   creado: string;
@@ -114,6 +117,8 @@ function normalizar(borrador: Borrador): Borrador {
     ...borrador,
     estado: estadoDe(borrador.estado),
     historial: Array.isArray(borrador.historial) ? borrador.historial : [],
+    // Los borradores anteriores al campo «Evento relacionado» no lo tienen.
+    evento: typeof borrador.evento === "string" ? borrador.evento : null,
   };
 }
 
@@ -151,6 +156,7 @@ export async function crearBorrador(usuario: Usuario): Promise<BorradorConVersio
     area: null,
     imagen: null,
     imagenAlt: "",
+    evento: null,
     contenido: "",
     creado: ahora,
     actualizado: ahora,
@@ -169,6 +175,8 @@ export interface CambiosBorrador {
   area?: unknown;
   imagen?: unknown;
   imagenAlt?: unknown;
+  /** Id de un evento de src/content/eventos; si no existe, se guarda sin evento. */
+  evento?: unknown;
   contenido?: unknown;
 }
 
@@ -198,6 +206,7 @@ export async function guardarBorrador(
   const area = AREAS.find((a) => a === cambios.area) ?? null;
   const imagen =
     typeof cambios.imagen === "string" && esImagenDelBorrador(cambios.imagen, id) ? cambios.imagen : null;
+  const evento = (await existeEvento(cambios.evento)) ? (cambios.evento as string) : null;
 
   const borrador: Borrador = {
     ...actual.borrador,
@@ -207,6 +216,7 @@ export async function guardarBorrador(
     area,
     imagen,
     imagenAlt: imagen ? textoPlano(cambios.imagenAlt, LIMITES.imagenAlt) : "",
+    evento,
     contenido: typeof cambios.contenido === "string" ? limpiarHtml(cambios.contenido, id) : "",
     actualizado: new Date().toISOString(),
   };

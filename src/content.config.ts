@@ -31,6 +31,9 @@ const blog = defineCollection({
     urlBlogger: z.string().nullish(),
     borrador: z.boolean().default(false),
     equipos: equiposAsociados,
+    // Evento del que trata el artículo (p. ej. su crónica). Opcional: la página
+    // del artículo enlaza al evento y la del evento muestra «Lee la crónica».
+    evento: reference("eventos").nullish(),
   }),
 });
 

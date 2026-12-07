@@ -1,0 +1,191 @@
+---
+// Visor de fotos (lightbox) de los artículos del blog.
+//
+// Abre en grande las fotos marcadas con `data-visor` (la imagen destacada) y las
+// de la galería (`.galeria a`), en ese orden, dentro de un <dialog> nativo.
+// Sin JavaScript, cada foto es un enlace a la imagen y el visor nunca se abre.
+// Lógica en src/scripts/visor-fotos.ts.
+---
+
+<dialog class="visor" aria-label="Visor de fotos" data-visor-dialogo>
+  <button type="button" class="boton cerrar" data-cerrar aria-label="Cerrar">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+      <path d="M6 6l12 12M18 6L6 18"></path>
+    </svg>
+  </button>
+
+  <figure class="marco" data-marco>
+    <img alt="" data-imagen />
+    <figcaption data-pie></figcaption>
+  </figure>
+
+  <button type="button" class="boton flecha anterior" data-anterior aria-label="Foto anterior">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26">
+      <path d="M15 5l-7 7 7 7"></path>
+    </svg>
+  </button>
+  <button type="button" class="boton flecha siguiente" data-siguiente aria-label="Foto siguiente">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26">
+      <path d="M9 5l7 7-7 7"></path>
+    </svg>
+  </button>
+
+  <p class="contador" data-contador aria-live="polite"></p>
+</dialog>
+
+<script>
+  import "../scripts/visor-fotos";
+</script>
+
+<style>
+  :global(html:has(.visor[open])) {
+    overflow: hidden;
+  }
+
+  .visor {
+    /* Ocupa toda la ventana: el «fondo» que cierra al pulsar es el propio diálogo. */
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 64px 72px 56px;
+    border: 0;
+    background: transparent;
+    color: var(--texto);
+    overflow: hidden;
+  }
+
+  .visor[open] {
+    display: grid;
+    place-items: center;
+  }
+
+  .visor::backdrop {
+    background: var(--cosmos);
+  }
+
+  .marco {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+
+  .marco img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 64px - 56px - 60px);
+    max-height: calc(100dvh - 64px - 56px - 60px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+    background: var(--cosmos-2);
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .marco img.cargando {
+    opacity: 0;
+  }
+
+  figcaption {
+    max-width: 70ch;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--texto-suave);
+  }
+
+  .boton {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--linea);
+    border-radius: var(--radius-sm);
+    background: rgb(11 26 42 / 0.8);
+    color: var(--texto);
+    cursor: pointer;
+  }
+
+  .boton:hover {
+    border-color: var(--azul);
+    color: var(--azul);
+  }
+
+  .boton:focus-visible {
+    outline: 2px solid var(--dorado);
+    outline-offset: 3px;
+  }
+
+  .boton svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cerrar {
+    top: 12px;
+    right: 12px;
+  }
+
+  .flecha {
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .anterior {
+    left: 12px;
+  }
+
+  .siguiente {
+    right: 12px;
+  }
+
+  .contador {
+    position: absolute;
+    top: 24px;
+    left: 20px;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--texto-suave);
+  }
+
+  /* En móvil, las flechas bajan para no tapar la foto (además se puede deslizar). */
+  @media (max-width: 640px) {
+    .visor {
+      padding: 64px 12px 84px;
+    }
+
+    .marco img {
+      max-height: calc(100vh - 64px - 84px - 60px);
+      max-height: calc(100dvh - 64px - 84px - 60px);
+    }
+
+    .flecha {
+      top: auto;
+      bottom: 16px;
+      translate: none;
+    }
+
+    .anterior {
+      left: calc(50% - 56px);
+    }
+
+    .siguiente {
+      right: calc(50% - 56px);
+    }
+  }
+</style>

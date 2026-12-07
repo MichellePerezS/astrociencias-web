@@ -1,6 +1,7 @@
 ---
 import PaginaEditor from "../../components/editor/PaginaEditor.astro";
 import { datosFirma, firmaDe } from "../../lib/firma";
+import { opcionesEventos } from "../../lib/cronicas";
 
 // El borrador se crea en el servidor con el primer cambio (no al abrir la
 // página), así no quedan borradores vacíos por visitas sin escribir nada.
@@ -9,6 +10,7 @@ export const prerender = false;
 // Quien lo crea firmará el artículo con la ficha de su rol «autor:<ficha>».
 const usuario = Astro.locals.usuario!;
 const firma = await firmaDe({ autor: usuario.autor });
+const eventos = await opcionesEventos();
 ---
 
 <PaginaEditor
@@ -21,6 +23,8 @@ const firma = await firmaDe({ autor: usuario.autor });
     area: null,
     imagen: null,
     imagenAlt: "",
+    evento: null,
+    eventos,
     contenido: "",
     actualizado: null,
     estadoRevision: "edicion",

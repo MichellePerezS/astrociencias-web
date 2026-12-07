@@ -72,6 +72,12 @@ export async function probarFlujoRevision(base, github) {
   const SLUG = `e2e-revision-publicacion-${MARCA}`;
   const RESUMEN = "Resumen con «comillas», \"dobles\" & símbolos < y >.";
   const AREA = "Astronomía y astrofísica";
+  // Evento relacionado: el primero de src/content/eventos (cualquiera vale).
+  const EVENTO = fs
+    .readdirSync(new URL("../../src/content/eventos/", import.meta.url))
+    .filter((f) => f.endsWith(".md"))
+    .sort()[0]
+    .replace(/\.md$/, "");
   const COMENTARIO = "Falta citar la fuente del dato & revisar la conclusión.";
 
   let pasos = 0;
@@ -141,6 +147,8 @@ export async function probarFlujoRevision(base, github) {
       await A.locator("#ed-titulo").fill(TITULO);
       await A.locator("#ed-resumen").fill(RESUMEN);
       await A.locator("#ed-area").selectOption(AREA);
+      ok((await A.locator("#ed-evento option").count()) > 1, "autora: la lista «Evento relacionado» tiene eventos");
+      await A.locator("#ed-evento").selectOption(EVENTO);
       await A.locator(".cuerpo-editor").click();
       await A.keyboard.type("Primera versión del texto.");
       await esperarGuardado(A);
@@ -203,6 +211,7 @@ export async function probarFlujoRevision(base, github) {
       ok(!(await A.locator("#ed-titulo").evaluate((e) => e.readOnly)), "autora: puede volver a editar");
       ok((await A.locator("#ed-titulo").inputValue()) === TITULO, "autora: el título se guardó tal cual (sin «&amp;»)");
       ok((await A.locator("#ed-resumen").inputValue()) === RESUMEN, "autora: el resumen se guardó tal cual (sin «&amp;», «&lt;»)");
+      ok((await A.locator("#ed-evento").inputValue()) === EVENTO, "autora: el evento relacionado se guardó");
       await A.locator(".cuerpo-editor").click();
       await A.keyboard.press("End");
       await A.keyboard.type(" Fuente: NASA.");
@@ -233,8 +242,21 @@ export async function probarFlujoRevision(base, github) {
         titulo: TITULO,
         resumen: RESUMEN,
         area: AREA,
+        evento: "evento-que-no-existe",
+        contenido: d.contenido,
+      });
+      ok(r.status() === 200, `API: guardar con un evento inexistente no falla (→ ${r.status()})`);
+      await E.reload();
+      d = await datosEditor(E);
+      ok(d.evento === null, "API: un evento que no existe se guarda como «sin evento»");
+      r = await api(E, "PUT", `/api/borradores/${id}`, {
+        version: d.version,
+        titulo: TITULO,
+        resumen: RESUMEN,
+        area: AREA,
         imagen: urlImagen,
         imagenAlt: "Luna llena",
+        evento: EVENTO,
         contenido:
           "<h2>Cómo observar</h2>" +
           '<p>Texto con <strong>negrita</strong>, <em>cursiva</em> y <a href="https://ace.ec">un enlace</a>. Cuesta 5 * 3 [nota].</p>' +
@@ -410,6 +432,7 @@ export async function probarFlujoRevision(base, github) {
         "autor: michelle-perez",
         `imagen: "${rutaImagen}"`,
         'imagenAlt: "Luna llena"',
+        `evento: ${JSON.stringify(EVENTO)}`,
         "borrador: false",
         "---",
       ].join("\n");

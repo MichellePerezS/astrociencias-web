@@ -117,6 +117,8 @@
 
 .hoja .campo-area { max-width: 360px; }
 
+.hoja .campo-evento select { max-width: 100%; }
+
 .hoja a { color: var(--enlace); }
 
 .hoja .enlace { color: var(--enlace); align-self: flex-start; }

@@ -11,6 +11,7 @@
 // versión (ETag) y campos obligatorios del esquema.
 
 import { leerBorrador, leerImagen, marcarPublicado, type Borrador, type Publicacion } from "./borradores";
+import { existeEvento } from "./cronicas";
 import { firmaDe } from "./firma";
 import { puedeAplicar } from "./flujo";
 import { commitArchivos, configGitHub, ErrorGitHub, shaArchivo, shaBlob, type ArchivoCommit } from "./github";
@@ -85,6 +86,7 @@ export function markdownDelArticulo(borrador: Borrador, slug: string, autor: str
     ...(borrador.imagen
       ? [`imagen: ${yaml(rutaPublica(borrador.imagen))}`, `imagenAlt: ${yaml(borrador.imagenAlt)}`]
       : []),
+    ...(borrador.evento ? [`evento: ${yaml(borrador.evento)}`] : []),
     "borrador: false",
     "---",
   ];
@@ -117,6 +119,13 @@ export async function publicarBorrador(
   if (!firma.ok) return { ok: false, motivo: firma.motivo };
   const autor = firma.ficha;
 
+  // Si el evento relacionado se borró después de elegirlo, se publica sin él
+  // (con una referencia rota la web no compilaría).
+  const articulo: Borrador = {
+    ...borrador,
+    evento: (await existeEvento(borrador.evento)) ? borrador.evento : null,
+  };
+
   // Se optimizan antes de subirlas: máximo 1600 px de ancho y WebP (los GIF, tal cual).
   const imagenes: { archivo: string; bytes: Uint8Array }[] = [];
   for (const archivo of imagenesUsadas(borrador)) {
@@ -142,7 +151,7 @@ export async function publicarBorrador(
     // a marcar el borrador), se reutiliza sin volver a subir nada.
     for (let n = 1; n <= 20; n++) {
       const slug = n === 1 ? base : `${base}-${n}`;
-      const md = codificar(markdownDelArticulo(borrador, slug, autor, fecha));
+      const md = codificar(markdownDelArticulo(articulo, slug, autor, fecha));
       const ruta = `src/content/blog/${slug}.md`;
       const existente = await shaArchivo(config, ruta);
       if (existente && existente !== shaBlob(md)) continue;

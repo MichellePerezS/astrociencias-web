@@ -9,6 +9,7 @@ import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import FileHandler from "@tiptap/extension-file-handler";
 import { AREAS } from "../../content/areas";
+import type { OpcionEvento } from "../../lib/cronicas";
 import type { DatosFirma } from "../../lib/firma";
 import { ETIQUETAS_ESTADO, type Accion, type EstadoBorrador } from "../../lib/flujo";
 import { MAX_BYTES_IMAGEN, TIPOS_IMAGEN } from "../../lib/imagenes";
@@ -23,6 +24,10 @@ export interface DatosIniciales {
   area: string | null;
   imagen: string | null;
   imagenAlt: string;
+  /** Evento relacionado (id), opcional. */
+  evento: string | null;
+  /** Eventos que se pueden elegir, del más reciente al más antiguo. */
+  eventos: OpcionEvento[];
   contenido: string;
   actualizado: string | null;
   /** Estado en el flujo de revisión. */
@@ -47,6 +52,7 @@ interface Campos {
   area: string;
   imagen: string | null;
   imagenAlt: string;
+  evento: string;
 }
 
 type Estado =
@@ -77,6 +83,7 @@ export default function EditorArticulo({ inicial }: { inicial: DatosIniciales })
     area: inicial.area ?? "",
     imagen: inicial.imagen,
     imagenAlt: inicial.imagenAlt,
+    evento: inicial.evento ?? "",
   });
   const editable = inicial.editable;
   const [estado, setEstado] = useState<Estado>(
@@ -143,6 +150,7 @@ export default function EditorArticulo({ inicial }: { inicial: DatosIniciales })
             version: versionRef.current,
             ...camposRef.current,
             area: camposRef.current.area || null,
+            evento: camposRef.current.evento || null,
             contenido: editorRef.current?.getHTML() ?? "",
           }),
         });
@@ -463,6 +471,27 @@ export default function EditorArticulo({ inicial }: { inicial: DatosIniciales })
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="campo campo-evento">
+          <label htmlFor="ed-evento">Evento relacionado (opcional)</label>
+          <select
+            id="ed-evento"
+            value={campos.evento}
+            disabled={!editable}
+            aria-describedby="ed-evento-ayuda"
+            onChange={(e) => cambiar("evento", e.target.value)}
+          >
+            <option value="">Ninguno</option>
+            {inicial.eventos.map((ev) => (
+              <option key={ev.id} value={ev.id}>
+                {ev.etiqueta}
+              </option>
+            ))}
+          </select>
+          <span className="ayuda" id="ed-evento-ayuda">
+            Si el artículo trata de un evento (p. ej. su crónica). El artículo enlazará al evento y el evento al artículo.
+          </span>
         </div>
 
         <fieldset className="destacada-editor">
