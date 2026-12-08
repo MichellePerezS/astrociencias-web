@@ -15,12 +15,14 @@
 //   /eventos/<slug>
 //     [data-evento-fin]                       el fin del evento de la página
 //     [data-solo="proximo" | "pasado"]        lo que se muestra en cada caso
-//   Portada
-//     [data-destacado][data-caduca?]          candidatos a «Destacado», en orden:
-//                                             se muestra el primero que no ha caducado
-//     [data-destacado-articulo]               id del artículo de ese candidato
-//     [data-ultimos][data-max]                rejilla de «Lo último publicado»
-//     [data-ultimo][data-id]                  cada artículo (sin repetir el destacado)
+//   Portada («Próximo evento», src/components/ProximoEvento.astro)
+//     [data-portada-eventos]                  la sección
+//     [data-candidato][data-inicio][data-fin][data-video?]
+//                                             cada evento candidato: se muestra el
+//                                             próximo más cercano que no ha terminado
+//                                             o, si no hay, el pasado más reciente
+//                                             (mejor si tiene grabación)
+//     [data-modo="proximo" | "pasado"]        título y botones de cada caso
 
 const ahora = Date.now();
 const vigente = (fin: string | undefined) => !fin || Date.parse(fin) > ahora;
@@ -65,21 +67,19 @@ function paginaDeEvento() {
 }
 
 function portada() {
-  const candidatos = todos("[data-destacado]");
+  const seccion = document.querySelector<HTMLElement>("[data-portada-eventos]");
+  if (!seccion) return;
+  const candidatos = todos("[data-candidato]", seccion);
   if (candidatos.length === 0) return;
-  const elegido = candidatos.find((c) => vigente(c.dataset.caduca)) ?? null;
-  for (const c of candidatos) c.hidden = c !== elegido;
 
-  const rejilla = document.querySelector<HTMLElement>("[data-ultimos]");
-  if (!rejilla) return;
-  const max = Number(rejilla.dataset.max ?? 3);
-  const excluir = elegido?.dataset.destacadoArticulo;
-  let mostrados = 0;
-  for (const a of todos("[data-ultimo]", rejilla)) {
-    const mostrar = a.dataset.id !== excluir && mostrados < max;
-    a.hidden = !mostrar;
-    if (mostrar) mostrados++;
-  }
+  const inicio = (e: HTMLElement) => Date.parse(e.dataset.inicio ?? "");
+  const proximos = candidatos.filter((e) => vigente(e.dataset.fin)).sort((a, b) => inicio(a) - inicio(b));
+  const pasados = candidatos.filter((e) => !vigente(e.dataset.fin)).sort((a, b) => inicio(b) - inicio(a));
+  const modo = proximos.length > 0 ? "proximo" : "pasado";
+  const elegido = proximos[0] ?? pasados.find((e) => e.dataset.video) ?? pasados[0];
+
+  for (const c of candidatos) c.hidden = c !== elegido;
+  for (const el of todos("[data-modo]", seccion)) el.hidden = el.dataset.modo !== modo;
 }
 
 listaDeEventos();

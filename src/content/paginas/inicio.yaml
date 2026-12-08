@@ -1,0 +1,12 @@
+etiqueta: AstroCiencias Ecuador
+lema: Astronomía y más Ciencias
+texto: >-
+  AstroCiencias Ecuador es una iniciativa dedicada a la divulgación científica,
+  conformada por un equipo multidisciplinario de personas apasionadas por el
+  conocimiento.
+botonPrincipal:
+  texto: Próximos eventos
+  enlace: /eventos
+botonSecundario:
+  texto: Únete
+  enlace: /colabora

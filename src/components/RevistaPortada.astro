@@ -1,0 +1,241 @@
+---
+// Portada: el último número de la revista Astro&Ciencias (colección `revista`)
+// con su portada, qué trae y enlaces a su página y a todos los números
+// (/recursos#revista). Si aún no hay números, la sección no aparece.
+// «En este número»: los primeros puntos de la lista del texto o, si el texto no
+// es una lista, su primer párrafo (`extracto`).
+import { ediciones, extracto, numeroEdicion, urlEdicion } from "../lib/revista";
+
+const MAX_PUNTOS = 4;
+
+const [numero] = await ediciones();
+const puntos = numero
+  ? (numero.body ?? "")
+      .split("\n")
+      .map((l) => /^\s*[-*+]\s+(.+)$/.exec(l)?.[1]?.trim())
+      .filter((p): p is string => !!p)
+  : [];
+const resumen = numero && puntos.length === 0 ? extracto(numero.body, 220) : "";
+---
+
+{
+  numero && (
+    <section class="contenedor seccion" aria-labelledby="revista-portada-titulo">
+      <div class="cabecera-seccion">
+        <div class="titulos">
+          <p class="etiqueta">Revista</p>
+          <h2 id="revista-portada-titulo">Revista Astro&amp;Ciencias</h2>
+        </div>
+        <a href="/recursos#revista" class="todos">
+          Ver todos los números<span aria-hidden="true">{" →"}</span>
+        </a>
+      </div>
+
+      <article class="panel">
+        <a href={urlEdicion(numero)} class="portada" tabindex="-1" aria-hidden="true">
+          {numero.data.portada ? (
+            <img src={numero.data.portada} alt="" loading="lazy" />
+          ) : (
+            <span class="sin-portada">
+              <span>Astro&amp;Ciencias</span>
+              <strong>{numero.data.numero}</strong>
+            </span>
+          )}
+        </a>
+        <div class="cuerpo">
+          <span class="insignia">Edición vigente · {numeroEdicion(numero)}</span>
+          <h3>
+            <a href={urlEdicion(numero)}>{numero.data.titulo}</a>
+          </h3>
+          {puntos.length > 0 && (
+            <div class="contenido">
+              <p class="subtitulo">En este número</p>
+              <ul>
+                {puntos.slice(0, MAX_PUNTOS).map((p) => (
+                  <li>{p}</li>
+                ))}
+              </ul>
+              {puntos.length > MAX_PUNTOS && <p class="mas">y {puntos.length - MAX_PUNTOS} artículos más</p>}
+            </div>
+          )}
+          {resumen && <p class="resumen">{resumen}</p>}
+          <div class="acciones">
+            <a href={urlEdicion(numero)} class="boton boton-principal">
+              Ver este número<span aria-hidden="true">{" →"}</span>
+            </a>
+          </div>
+        </div>
+      </article>
+    </section>
+  )
+}
+
+<style>
+  .seccion {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-block: 40px;
+  }
+
+  .panel {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+    padding: clamp(20px, 3vw, 32px);
+    background: var(--cosmos-2);
+    border: 1px solid var(--linea);
+    border-radius: var(--radius-md);
+  }
+
+  @media (min-width: 640px) {
+    .panel {
+      grid-template-columns: minmax(180px, 240px) 1fr;
+      gap: clamp(24px, 4vw, 48px);
+      align-items: start;
+    }
+  }
+
+  /* Proporción A4, la de la revista. */
+  .portada {
+    display: block;
+    width: min(240px, 70%);
+    aspect-ratio: 210 / 297;
+    background: var(--cosmos-3);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
+  }
+
+  @media (min-width: 640px) {
+    .portada {
+      width: 100%;
+    }
+  }
+
+  .portada img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .sin-portada {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .sin-portada span {
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dorado);
+  }
+
+  .sin-portada strong {
+    font-family: var(--font-titulos);
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--texto);
+  }
+
+  .cuerpo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .insignia {
+    font-family: var(--font-texto);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cosmos);
+    background: var(--dorado);
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+  }
+
+  h3 {
+    font-size: clamp(22px, 2.6vw, 28px);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  h3 a {
+    color: var(--texto);
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    color: var(--azul-hover);
+  }
+
+  .contenido {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .subtitulo {
+    margin: 0;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dorado);
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.2em;
+    color: var(--texto-suave);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  li + li {
+    margin-top: 6px;
+  }
+
+  li::marker {
+    color: var(--dorado);
+  }
+
+  .mas,
+  .resumen {
+    margin: 0;
+    color: var(--texto-tenue);
+    font-size: 15px;
+  }
+
+  .resumen {
+    color: var(--texto-suave);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .acciones {
+    margin-top: 8px;
+  }
+
+  @media (max-width: 480px) {
+    .acciones {
+      width: 100%;
+    }
+
+    .acciones .boton {
+      display: block;
+      text-align: center;
+    }
+  }
+</style>

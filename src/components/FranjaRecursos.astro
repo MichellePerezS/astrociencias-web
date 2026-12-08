@@ -1,12 +1,10 @@
 ---
-// Portada: franja compacta «Escucha, mira y lee» con cuatro recursos.
+// Portada: franja compacta «Escucha y mira» con el podcast, la radio y las
+// charlas. La revista tiene su propia sección en la portada (RevistaPortada.astro).
 // Los enlaces e iconos vienen de src/content/recursos.ts (los mismos de
 // /recursos); aquí solo se eligen cuáles salen, en qué orden y con qué texto
 // corto. Sin `href`, el recurso se muestra como «Próximamente», sin enlace.
-// La revista, si ya hay números (colección `revista`), muestra la portada del
-// último y enlaza a su página.
 import { RECURSOS, type Recurso } from "../content/recursos";
-import { ediciones, numeroEdicion, urlEdicion } from "../lib/revista";
 
 // `interno`: enlace dentro de la web (misma pestaña). Las charlas llevan a la
 // sección de conferencias de /recursos, no directamente al canal.
@@ -14,33 +12,20 @@ const EN_PORTADA: { id: Recurso["id"]; nombre?: string; linea: string; href?: st
   { id: "podcast", linea: "Episodios en Spotify" },
   { id: "radio", linea: "Emisión en línea en Zeno.fm" },
   { id: "charlas", nombre: "Charlas en YouTube", linea: "Directos y charlas", href: "/recursos#conferencias", interno: true },
-  { id: "revista", linea: "Próximamente" },
 ];
-
-const [ultimaEdicion] = await ediciones();
 
 const items = EN_PORTADA.map(({ id, nombre, linea, href, interno = false }) => {
   const r = RECURSOS.find((x) => x.id === id);
   if (!r) throw new Error(`Recurso desconocido en la portada: ${id}`);
-  const item = { ...r, href: href ?? r.href, nombre: nombre ?? r.titulo, linea, portada: null as string | null, interno };
-  if (id === "revista" && ultimaEdicion) {
-    return {
-      ...item,
-      href: urlEdicion(ultimaEdicion),
-      linea: `${numeroEdicion(ultimaEdicion)} · ${ultimaEdicion.data.periodo}`,
-      portada: ultimaEdicion.data.portada ?? null,
-      interno: true,
-    };
-  }
-  return item;
+  return { ...r, href: href ?? r.href, nombre: nombre ?? r.titulo, linea, interno };
 });
 ---
 
 <section class="contenedor franja" aria-labelledby="recursos-titulo">
-  <div class="cabecera">
+  <div class="cabecera-seccion">
     <div class="titulos">
       <p class="etiqueta">Recursos</p>
-      <h2 id="recursos-titulo">Escucha, mira y lee</h2>
+      <h2 id="recursos-titulo">Escucha y mira</h2>
     </div>
     <a href="/recursos" class="todos">
       Ver todos los recursos<span aria-hidden="true">{" →"}</span>
@@ -52,9 +37,6 @@ const items = EN_PORTADA.map(({ id, nombre, linea, href, interno = false }) => {
       items.map((r) => {
         const contenido = (
           <>
-            {r.portada ? (
-              <img class="miniatura" src={r.portada} alt="" width="30" height="42" />
-            ) : (
             <svg
               class="icono"
               aria-hidden="true"
@@ -68,7 +50,6 @@ const items = EN_PORTADA.map(({ id, nombre, linea, href, interno = false }) => {
               stroke-linejoin="round"
               set:html={r.icono}
             />
-            )}
             <span class="texto">
               <span class="nombre">{r.nombre}</span>
               <span class:list={["linea", { pronto: !r.href }]}>{r.linea}</span>
@@ -104,52 +85,19 @@ const items = EN_PORTADA.map(({ id, nombre, linea, href, interno = false }) => {
     padding-block: 8px 56px;
   }
 
-  .cabecera {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 8px 24px;
-  }
-
-  .titulos {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .titulos p {
-    margin: 0;
-  }
-
-  /* Más pequeño que «Lo último publicado»: es una franja, no una sección. */
-  h2 {
-    font-weight: 600;
-    font-size: 20px;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-  }
-
-  .todos {
-    font-family: var(--font-titulos);
-    font-weight: 600;
-    font-size: 15px;
-    padding: 10px 0;
-  }
-
-  /* Dos por fila en móvil; los cuatro en una fila desde tableta. */
+  /* Uno debajo de otro en móvil; los tres en una fila desde 600 px. */
   .items {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     gap: 12px;
   }
 
-  @media (min-width: 760px) {
+  @media (min-width: 600px) {
     .items {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
@@ -181,17 +129,6 @@ const items = EN_PORTADA.map(({ id, nombre, linea, href, interno = false }) => {
     color: var(--azul);
   }
 
-  /* Portada del último número, en lugar del icono (proporción A4). */
-  .miniatura {
-    flex: none;
-    width: 30px;
-    height: 42px;
-    object-fit: cover;
-    border: 1px solid var(--linea-fuerte);
-    border-radius: 3px;
-    background: var(--cosmos-3);
-  }
-
   .texto {
     display: flex;
     flex-direction: column;
@@ -221,15 +158,7 @@ const items = EN_PORTADA.map(({ id, nombre, linea, href, interno = false }) => {
     color: var(--dorado);
   }
 
-  /* En móvil (dos por fila, poco ancho) el icono va encima del texto. */
   @media (max-width: 480px) {
-    .item {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 12px 14px;
-    }
-
     .franja {
       padding-bottom: 40px;
     }

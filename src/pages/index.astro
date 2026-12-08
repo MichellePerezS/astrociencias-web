@@ -1,30 +1,40 @@
 ---
-// Portada simplificada: el bloque «Destacado» (el próximo evento o, si no hay,
-// el último artículo) y debajo los últimos artículos, sin repetir el
-// destacado, una franja compacta de recursos y la banda final «Colabora».
+// Portada, en este orden:
+//   1. Hero: lema, una frase y dos botones sobre el ecuador como horizonte
+//      (textos en Keystatic: «Páginas» → «Página de inicio»).
+//   2. Próximo evento (o, si no queda ninguno, el último con su grabación).
+//   3. Últimos artículos: los tres más recientes, el primero más grande.
+//   4. Revista: el último número.
+//   5. Nuestros equipos: una fila compacta.
+//   6. Charlas, podcast y radio: la franja de recursos.
+//   7. Banda «Colabora».
+import { getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
-import Destacado from "../components/Destacado.astro";
+import HeroPortada from "../components/HeroPortada.astro";
+import ProximoEvento from "../components/ProximoEvento.astro";
 import UltimosArticulos from "../components/UltimosArticulos.astro";
+import RevistaPortada from "../components/RevistaPortada.astro";
+import EquiposPortada from "../components/EquiposPortada.astro";
 import FranjaRecursos from "../components/FranjaRecursos.astro";
 import BandaColabora from "../components/BandaColabora.astro";
-import { candidatosDestacado } from "../lib/destacado";
 
-// Todos los candidatos, en orden; se ve el primero y el navegador salta los
-// eventos que ya terminaron (src/scripts/vigencia.ts).
-const candidatos = await candidatosDestacado();
-const destacado = candidatos[0];
+const inicio = await getEntry("inicio", "inicio");
+if (!inicio) throw new Error("Falta src/content/paginas/inicio.yaml («Página de inicio» en Keystatic).");
+const { etiqueta, lema, texto, botonPrincipal, botonSecundario } = inicio.data;
 ---
 
 <Base>
-  <h1 class="solo-lectores">AstroCiencias Ecuador</h1>
-  {
-    candidatos.map((c, i) => (
-      <div data-destacado data-caduca={c.caduca} data-destacado-articulo={c.articuloId} hidden={i > 0}>
-        <Destacado destacado={c} clave={`destacado-${i}`} diferida={i > 0} />
-      </div>
-    ))
-  }
-  <UltimosArticulos excluir={destacado?.articuloId} />
+  <HeroPortada
+    etiqueta={etiqueta}
+    lema={lema}
+    texto={texto}
+    botonPrincipal={botonPrincipal}
+    botonSecundario={botonSecundario}
+  />
+  <ProximoEvento />
+  <UltimosArticulos />
+  <RevistaPortada />
+  <EquiposPortada />
   <FranjaRecursos />
   <BandaColabora />
 </Base>
@@ -32,18 +42,3 @@ const destacado = candidatos[0];
 <script>
   import "../scripts/vigencia";
 </script>
-
-<style>
-  /* Título de la página para lectores de pantalla; la portada no lo muestra. */
-  .solo-lectores {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
-  }
-</style>

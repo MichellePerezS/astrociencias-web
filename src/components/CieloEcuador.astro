@@ -1,0 +1,374 @@
+---
+// Ilustración de fondo del hero de la portada (HeroPortada.astro): el ecuador
+// como un arco dorado, a modo de horizonte, con el cielo nocturno encima. Desde
+// la latitud 0 se ven a la vez el cielo del norte (el Carro) y el del sur (la
+// Cruz del Sur y los punteros), con Orión en lo alto. Sobre el arco, el
+// contorno del Ecuador continental en dorado y un punto dorado en la Mitad del
+// Mundo con la etiqueta «0° 0′ 0″».
+// Decorativa (aria-hidden). SVG en línea, sin imágenes ni animaciones.
+//
+// Las constelaciones conservan sus posiciones reales (ascensión recta y
+// declinación proyectadas a mano, 9 unidades por grado, con el este a la
+// izquierda, como se ve el cielo); solo se colocan los grupos en el lienzo.
+// Las estrellas de fondo son aleatorias con semilla fija: el SVG es idéntico en
+// cada compilación.
+//
+// Lienzo de 1600 × 800 con preserveAspectRatio="xMaxYMid slice": todo lo
+// importante está en la parte derecha (x > 1000), que es lo que se ve en móvil
+// y lo que queda libre junto al texto en escritorio (allí el hero difumina la
+// parte izquierda con una máscara CSS).
+
+interface Props {
+  class?: string;
+}
+
+const { class: clase } = Astro.props;
+
+const ANCHO = 1600;
+const ALTO = 800;
+
+// ---- El ecuador: arco de un círculo grande, con su cima en (1150, 540) ----
+const ARCO = { cx: 1150, cy: 540 + 2200, r: 2200 };
+const yArco = (x: number) => ARCO.cy - Math.sqrt(ARCO.r ** 2 - (x - ARCO.cx) ** 2);
+const anguloArco = (x: number) =>
+  (Math.atan2(x - ARCO.cx, Math.sqrt(ARCO.r ** 2 - (x - ARCO.cx) ** 2)) * 180) / Math.PI;
+
+const caminoArco = `M-20 ${yArco(-20).toFixed(1)} A${ARCO.r} ${ARCO.r} 0 0 1 ${ANCHO + 20} ${yArco(ANCHO + 20).toFixed(1)}`;
+const tierra = `${caminoArco} L${ANCHO + 20} ${ALTO + 20} L-20 ${ALTO + 20} Z`;
+
+// La Mitad del Mundo sobre el arco, y el giro del país y de la etiqueta para seguirlo.
+const mitad = { x: 1270, y: yArco(1270) };
+const giro = anguloArco(mitad.x);
+
+// Contorno propio y simplificado del Ecuador continental (el mismo que en
+// IconoEquipo.astro): 11,2 unidades por grado; el ecuador pasa por y = 20,2 y la
+// Mitad del Mundo (78,46° O) queda en x = 155,8. Se coloca con ese punto sobre
+// el de la Mitad del Mundo del arco, girado según el arco.
+const ECUADOR =
+  "M151 4 L142.6 9.3 L137.6 13 L138.2 19.5 L133.7 27 L130.5 30.9 L128.4 32.6 L129.8 37.6 L127.5 44.9 L134.2 49.9 L139.8 50.5 L141 53.8 L138.7 56.6 L135.9 58.3 L137.6 65 L143.2 69.5 L146.6 71.8 L149.9 76.2 L154.4 71.8 L156.6 59.4 L163.4 53.8 L176.8 49.4 L188 38.2 L192.5 30.9 L191.4 21.4 L184.6 19.1 L179 16.9 L167.8 15.8 L164.5 10.7 L157.8 6.8 Z";
+const MITAD_PAIS = { x: 155.8, y: 20.2 };
+const ESCALA_PAIS = 2.6;
+// Borde este del país sobre el ecuador: la etiqueta va justo después.
+const ESTE_EN_ECUADOR = 191.6;
+const transformPais = `translate(${mitad.x} ${mitad.y.toFixed(1)}) rotate(${giro.toFixed(2)}) scale(${ESCALA_PAIS}) translate(${-MITAD_PAIS.x} ${-MITAD_PAIS.y})`;
+
+// Meridianos de la Tierra: curvas que convergen bajo el horizonte.
+const meridianos = [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3].map((ang) => {
+  const x0 = ARCO.cx + ARCO.r * Math.sin(ang);
+  const y0 = ARCO.cy - ARCO.r * Math.cos(ang);
+  const qx = x0 + (ARCO.cx - x0) * 0.25;
+  const fx = ARCO.cx + (x0 - ARCO.cx) * 0.3;
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)} Q${qx.toFixed(1)} ${(y0 + 260).toFixed(1)} ${fx.toFixed(1)} ${ALTO + 200}`;
+});
+
+// «N» y «S» en los extremos visibles del horizonte.
+const extremos = [
+  { x: 1010, texto: "N" },
+  { x: 1575, texto: "S" },
+];
+
+// ---- Constelaciones (posiciones relativas, 9 u por grado) ----
+type Estrella = { x: number; y: number; mag: number; tono?: "calido" | "frio" };
+type Grupo = Record<string, Estrella>;
+
+const colocar = (grupo: Grupo, dx: number, dy: number): Grupo =>
+  Object.fromEntries(Object.entries(grupo).map(([k, e]) => [k, { ...e, x: e.x + dx, y: e.y + dy }]));
+
+// Orión, relativo a Mintaka (que está casi sobre el ecuador celeste).
+const orion = colocar(
+  {
+    betelgeuse: { x: -52.1, y: -69.4, mag: 0.5, tono: "calido" },
+    bellatrix: { x: 15.5, y: -59.8, mag: 1.64 },
+    meissa: { x: -7, y: -92.1, mag: 3.39 },
+    mintaka: { x: 0, y: 0, mag: 2.23 },
+    alnilam: { x: -9.5, y: 8.1, mag: 1.69 },
+    alnitak: { x: -19.7, y: 14.8, mag: 1.77 },
+    saiph: { x: -35.5, y: 84.3, mag: 2.06 },
+    rigel: { x: 39.3, y: 71.1, mag: 0.13, tono: "frio" },
+  },
+  1330,
+  300,
+);
+// Nebulosa de Orión (la «espada»).
+const m42 = { x: 1330 - 7.4, y: 300 + 45.8 };
+
+// Osa Mayor (el Carro), relativa a Dubhe.
+const carro = colocar(
+  {
+    dubhe: { x: 0, y: 0, mag: 1.79, tono: "calido" },
+    merak: { x: 1.8, y: 48.3, mag: 2.37 },
+    phecda: { x: -64.8, y: 72.5, mag: 2.44 },
+    megrez: { x: -92.7, y: 42.5, mag: 3.31 },
+    alioth: { x: -143.1, y: 52.1, mag: 1.77 },
+    mizar: { x: -181.8, y: 61.4, mag: 2.27 },
+    alcor: { x: -179.6, y: 57.6, mag: 4.0 },
+    alkaid: { x: -212.4, y: 112, mag: 1.86 },
+  },
+  1230,
+  150,
+);
+
+// Cruz del Sur y los punteros (Alfa y Beta Centauri), relativos a Gacrux.
+const cruz = colocar(
+  {
+    gacrux: { x: 0, y: 0, mag: 1.59, tono: "calido" },
+    acrux: { x: 5.4, y: 53.9, mag: 0.77, tono: "frio" },
+    mimosa: { x: -18.4, y: 23.2, mag: 1.25, tono: "frio" },
+    delta: { x: 18, y: 14.8, mag: 2.79 },
+    epsilon: { x: 11.3, y: 29.6, mag: 3.59 },
+    alfaCen: { x: -144.5, y: 33.5, mag: -0.27, tono: "calido" },
+    betaCen: { x: -104.2, y: 29.3, mag: 0.61 },
+  },
+  1560,
+  410,
+);
+
+const grupos: { estrellas: Grupo; lineas: [string, string][] }[] = [
+  {
+    estrellas: orion,
+    lineas: [
+      ["meissa", "betelgeuse"],
+      ["meissa", "bellatrix"],
+      ["betelgeuse", "alnitak"],
+      ["bellatrix", "mintaka"],
+      ["mintaka", "alnilam"],
+      ["alnilam", "alnitak"],
+      ["alnitak", "saiph"],
+      ["mintaka", "rigel"],
+    ],
+  },
+  {
+    estrellas: carro,
+    lineas: [
+      ["dubhe", "merak"],
+      ["merak", "phecda"],
+      ["phecda", "megrez"],
+      ["megrez", "dubhe"],
+      ["megrez", "alioth"],
+      ["alioth", "mizar"],
+      ["mizar", "alkaid"],
+    ],
+  },
+  {
+    estrellas: cruz,
+    lineas: [
+      ["gacrux", "acrux"],
+      ["mimosa", "delta"],
+    ],
+  },
+];
+
+/** Radio según el brillo (magnitud): de ~3,4 (la más brillante) a 0,9. */
+const radio = (mag: number) => Math.max(0.9, Math.min(3.4, 3.3 - 0.68 * mag));
+const nombradas = grupos.flatMap((g) => Object.values(g.estrellas));
+
+// ---- Estrellas de fondo: aleatorias con semilla fija, solo sobre el horizonte ----
+function mulberry32(semilla: number) {
+  return () => {
+    semilla |= 0;
+    semilla = (semilla + 0x6d2b79f5) | 0;
+    let t = Math.imul(semilla ^ (semilla >>> 15), 1 | semilla);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const azar = mulberry32(1202);
+const fondo: { x: number; y: number; r: number; o: number; tono: string }[] = [];
+for (let i = 0; fondo.length < 170 && i < 3000; i++) {
+  const x = azar() * ANCHO;
+  const y = azar() * ALTO;
+  const brillo = azar() ** 3; // la mayoría, tenues
+  const tono = azar();
+  if (y > yArco(x) - 14) continue;
+  if (nombradas.some((e) => Math.hypot(e.x - x, e.y - y) < 16)) continue;
+  fondo.push({
+    x: Math.round(x * 10) / 10,
+    y: Math.round(y * 10) / 10,
+    r: Math.round((0.7 + brillo * 1.2) * 100) / 100,
+    o: Math.round((0.28 + brillo * 0.55) * 100) / 100,
+    tono: tono > 0.93 ? "calido" : tono > 0.82 ? "frio" : "",
+  });
+}
+
+// Id único por si la ilustración aparece más de una vez en la página.
+const uid = `cielo-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<svg
+  class:list={["cielo", clase]}
+  viewBox={`0 0 ${ANCHO} ${ALTO}`}
+  preserveAspectRatio="xMaxYMid slice"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <radialGradient id={`${uid}-halo`}>
+      <stop offset="0" stop-color="var(--cosmos-3)" stop-opacity="0.9" />
+      <stop offset="1" stop-color="var(--cosmos-3)" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id={`${uid}-nube`}>
+      <stop offset="0" stop-color="var(--texto)" stop-opacity="0.16" />
+      <stop offset="1" stop-color="var(--texto)" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id={`${uid}-tierra`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="var(--cosmos-2)" />
+      <stop offset="1" stop-color="var(--cosmos)" />
+    </linearGradient>
+  </defs>
+
+  <!-- Halo muy suave alrededor de la Mitad del Mundo -->
+  <ellipse cx={mitad.x} cy={mitad.y} rx="420" ry="300" fill={`url(#${uid}-halo)`} />
+
+  <!-- La Tierra bajo el horizonte, con sus meridianos -->
+  <path d={tierra} fill={`url(#${uid}-tierra)`} />
+  <g class="meridianos">
+    {meridianos.map((d) => <path d={d} />)}
+  </g>
+
+  <!-- Estrellas de fondo -->
+  <g class="fondo">
+    {fondo.map((e) => <circle class={e.tono} cx={e.x} cy={e.y} r={e.r} opacity={e.o} />)}
+  </g>
+
+  <!-- Constelaciones: líneas tenues y estrellas según su brillo -->
+  <g class="figuras">
+    {
+      grupos.flatMap((g) =>
+        g.lineas.map(([a, b]) => (
+          <line x1={g.estrellas[a].x} y1={g.estrellas[a].y} x2={g.estrellas[b].x} y2={g.estrellas[b].y} />
+        )),
+      )
+    }
+  </g>
+  <ellipse cx={m42.x} cy={m42.y} rx="5" ry="7" fill={`url(#${uid}-nube)`} />
+  <circle class="estrella" cx={m42.x} cy={m42.y} r="0.9" opacity="0.7" />
+  {
+    nombradas.map((e) => (
+      <>
+        {e.mag < 1 && <circle class="destello" cx={e.x} cy={e.y} r={radio(e.mag) * 3.2} />}
+        <circle class:list={["estrella", e.tono]} cx={e.x} cy={e.y} r={radio(e.mag)} />
+      </>
+    ))
+  }
+
+  <!-- El ecuador: brillo de la atmósfera y la línea dorada -->
+  <path class="atmosfera" d={caminoArco} />
+  <path class="ecuador-brillo" d={caminoArco} />
+  <path class="ecuador" d={caminoArco} />
+  {
+    extremos.map((t) => (
+      <text class="rotulo rotulo-tenue" x={t.x} y={yArco(t.x) - 14} text-anchor="middle">
+        {t.texto}
+      </text>
+    ))
+  }
+
+  <!-- El Ecuador continental sobre el arco y la Mitad del Mundo -->
+  <path class="pais" d={ECUADOR} transform={transformPais} />
+  <circle class="anillo" cx={mitad.x} cy={mitad.y} r="8" />
+  <circle class="mitad" cx={mitad.x} cy={mitad.y} r="3" />
+  <text
+    class="rotulo"
+    x={mitad.x + (ESTE_EN_ECUADOR - MITAD_PAIS.x) * ESCALA_PAIS + 14}
+    y={mitad.y - 12}
+    transform={`rotate(${giro.toFixed(2)} ${mitad.x} ${mitad.y.toFixed(1)})`}
+  >
+    0° 0′ 0″
+  </text>
+</svg>
+
+<style>
+  .cielo {
+    display: block;
+  }
+
+  .fondo circle,
+  .estrella {
+    fill: var(--texto);
+  }
+
+  .fondo .frio,
+  .estrella.frio {
+    fill: #cfe6f5;
+  }
+
+  .fondo .calido,
+  .estrella.calido {
+    fill: #ecdcc0;
+  }
+
+  .destello {
+    fill: var(--texto);
+    opacity: 0.07;
+  }
+
+  .figuras line {
+    stroke: var(--azul);
+    stroke-width: 1;
+    stroke-opacity: 0.32;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .meridianos path {
+    fill: none;
+    stroke: var(--linea);
+    stroke-width: 1;
+    stroke-dasharray: 2 6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .atmosfera {
+    fill: none;
+    stroke: var(--azul);
+    stroke-width: 10;
+    stroke-opacity: 0.08;
+  }
+
+  .ecuador {
+    fill: none;
+    stroke: var(--dorado);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ecuador-brillo {
+    fill: none;
+    stroke: var(--dorado);
+    stroke-width: 7;
+    stroke-opacity: 0.08;
+  }
+
+  .pais {
+    fill: var(--dorado);
+    fill-opacity: 0.16;
+    stroke: var(--dorado);
+    stroke-width: 2;
+    stroke-opacity: 0.9;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .mitad {
+    fill: var(--dorado);
+  }
+
+  .anillo {
+    fill: none;
+    stroke: var(--dorado);
+    stroke-width: 1;
+    stroke-opacity: 0.55;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .rotulo {
+    font-family: var(--font-mono);
+    font-size: 17px;
+    fill: var(--dorado);
+    letter-spacing: 0.04em;
+  }
+
+  .rotulo-tenue {
+    fill: var(--texto-tenue);
+    font-size: 15px;
+  }
+</style>

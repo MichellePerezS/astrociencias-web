@@ -1,0 +1,164 @@
+---
+// Hero de la portada: antetítulo, lema, una frase y dos botones sobre la
+// ilustración del ecuador como horizonte (CieloEcuador.astro). Los textos se
+// editan en Keystatic («Páginas» → «Página de inicio»).
+// Va en el flujo normal, debajo de la cabecera: nada queda tapado por ella.
+// - Escritorio (≥ 1024 px): la ilustración ocupa el fondo y el texto va a la
+//   izquierda. Una máscara CSS borra la ilustración (arco, brillo, meridianos y
+//   estrellas) antes de la columna del texto: detrás del texto no hay nada.
+// - Tablet y móvil: la ilustración es una banda arriba y el texto va debajo.
+import CieloEcuador from "./CieloEcuador.astro";
+
+interface Boton {
+  texto: string;
+  enlace: string;
+}
+
+interface Props {
+  etiqueta: string;
+  lema: string;
+  texto: string;
+  botonPrincipal: Boton;
+  botonSecundario: Boton;
+}
+
+const { etiqueta, lema, texto, botonPrincipal, botonSecundario } = Astro.props;
+---
+
+<section class="hero" aria-labelledby="hero-titulo">
+  <CieloEcuador class="fondo-cielo" />
+  <div class="contenedor contenido">
+    <h1 id="hero-titulo" class="titulo">
+      <span class="antetitulo">{etiqueta}</span>
+      <span class="lema">{lema}</span>
+    </h1>
+    <p class="texto">{texto}</p>
+    <div class="botones">
+      <a href={botonPrincipal.enlace} class="boton boton-principal">{botonPrincipal.texto}</a>
+      <a href={botonSecundario.enlace} class="boton boton-secundario">{botonSecundario.texto}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    /* Ancho de la columna de texto en escritorio (la máscara empieza después). */
+    --columna: 500px;
+    position: relative;
+    overflow: hidden;
+    background: var(--cosmos);
+    border-bottom: 1px solid var(--linea);
+  }
+
+  /* Tablet y móvil: banda de la ilustración arriba, que se funde con el fondo. */
+  .hero :global(.fondo-cielo) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 320px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  }
+
+  .contenido {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding-top: 300px;
+    padding-bottom: 56px;
+  }
+
+  .titulo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .antetitulo {
+    font-family: var(--font-texto);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dorado);
+  }
+
+  .lema {
+    font-family: var(--font-titulos);
+    font-weight: 700;
+    font-size: clamp(38px, 6vw, 60px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--texto);
+  }
+
+  .texto {
+    max-width: 52ch;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--texto-suave);
+  }
+
+  .botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 480px) {
+    .botones {
+      width: 100%;
+    }
+
+    .botones .boton {
+      flex: 1 1 auto;
+      text-align: center;
+      white-space: nowrap;
+    }
+  }
+
+  @media (min-width: 600px) and (max-width: 1023px) {
+    .hero :global(.fondo-cielo) {
+      height: 400px;
+    }
+
+    .contenido {
+      padding-top: 370px;
+    }
+  }
+
+  /* Escritorio: la ilustración ocupa todo el fondo, texto a la izquierda. */
+  @media (min-width: 1024px) {
+    .hero {
+      min-height: clamp(560px, 34vw, 720px);
+      display: flex;
+      align-items: center;
+    }
+
+    .hero :global(.fondo-cielo) {
+      /* Borde derecho de la columna de texto, medido desde el borde del hero
+         (el contenedor está centrado con un ancho máximo y su relleno lateral). */
+      --fin-texto: calc(max(0px, (100% - var(--ancho-max)) / 2) + var(--space-6) + var(--columna) + 24px);
+      height: 100%;
+      -webkit-mask-image: linear-gradient(to right, transparent var(--fin-texto), #000 calc(var(--fin-texto) + 160px));
+      mask-image: linear-gradient(to right, transparent var(--fin-texto), #000 calc(var(--fin-texto) + 160px));
+    }
+
+    .contenido {
+      width: 100%;
+      padding-block: 72px;
+    }
+
+    .titulo,
+    .texto {
+      max-width: var(--columna);
+    }
+  }
+</style>

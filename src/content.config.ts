@@ -159,6 +159,18 @@ const quienesSomos = defineCollection({
   }),
 });
 
+// Página de inicio: textos del hero de la portada (src/content/paginas/inicio.yaml).
+const inicio = defineCollection({
+  loader: paginaDe("inicio.yaml"),
+  schema: z.object({
+    etiqueta: z.string(),
+    lema: z.string(),
+    texto: z.string(),
+    botonPrincipal: boton,
+    botonSecundario: boton,
+  }),
+});
+
 // Colabora (src/content/paginas/colabora.yaml).
 const colabora = defineCollection({
   loader: paginaDe("colabora.yaml"),
@@ -186,4 +198,4 @@ const colabora = defineCollection({
   }),
 });
 
-export const collections = { blog, autores, equipos, revista, eventos, quienesSomos, colabora };
+export const collections = { blog, autores, equipos, revista, eventos, inicio, quienesSomos, colabora };

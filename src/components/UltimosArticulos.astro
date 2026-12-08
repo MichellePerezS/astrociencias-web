@@ -1,40 +1,33 @@
 ---
-// Portada: los tres artículos publicados más recientes, sin el que ya sale en
-// «Destacado» (`excluir`). Nunca muestra borradores, tampoco en `astro dev`.
-// Se incluye uno más, oculto: si en el navegador el destacado pasa de un evento
-// caducado al último artículo, src/scripts/vigencia.ts oculta ese artículo
-// aquí y muestra el siguiente (y al revés).
+// Portada: los tres artículos publicados más recientes; el primero, más grande
+// (con su entradilla). Nunca muestra borradores, tampoco en `astro dev`.
+// - Escritorio (≥ 1024 px): el primero a la izquierda y los otros dos apilados
+//   a la derecha.
+// - Tableta: el primero a todo el ancho y los otros dos debajo, en dos columnas.
+// - Móvil: uno debajo de otro.
 import TarjetaArticulo from "./TarjetaArticulo.astro";
-import { ultimosArticulos } from "../lib/destacado";
+import { ultimosArticulos } from "../lib/portada";
 
-interface Props {
-  /** Id del artículo que no se repite (el del bloque «Destacado»). */
-  excluir?: string;
-}
-
-const MAX = 3;
-const { excluir } = Astro.props;
-const ultimos = (await ultimosArticulos()).slice(0, MAX + 1);
-const visibles = new Set(ultimos.filter((a) => a.id !== excluir).slice(0, MAX).map((a) => a.id));
+const ultimos = await ultimosArticulos(3);
 ---
 
 {
   ultimos.length > 0 && (
-    <section id="blog" class="contenedor ultimos" aria-labelledby="ultimos-titulo">
-      <div class="cabecera">
+    <section class="contenedor ultimos" aria-labelledby="ultimos-titulo">
+      <div class="cabecera-seccion">
         <div class="titulos">
           <p class="etiqueta">Blog</p>
-          <h2 id="ultimos-titulo">Lo último publicado</h2>
+          <h2 id="ultimos-titulo">Últimos artículos</h2>
         </div>
         <a href="/blog" class="todos">
           Ver todos los artículos<span aria-hidden="true"> →</span>
         </a>
       </div>
 
-      <div class="rejilla" data-ultimos data-max={MAX}>
-        {ultimos.map((a) => (
-          <div class="celda" data-ultimo data-id={a.id} hidden={!visibles.has(a.id)}>
-            <TarjetaArticulo articulo={a} />
+      <div class="rejilla">
+        {ultimos.map((a, i) => (
+          <div class:list={["celda", { principal: i === 0 }]}>
+            <TarjetaArticulo articulo={a} grande={i === 0} />
           </div>
         ))}
       </div>
@@ -50,40 +43,6 @@ const visibles = new Set(ultimos.filter((a) => a.id !== excluir).slice(0, MAX).m
     padding-block: 40px;
   }
 
-  .cabecera {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 8px 24px;
-  }
-
-  .titulos {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .titulos p {
-    margin: 0;
-  }
-
-  /* Mismo tamaño que los demás títulos de sección. */
-  h2 {
-    font-weight: 600;
-    font-size: clamp(22px, 3vw, 26px);
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-  }
-
-  .todos {
-    font-family: var(--font-titulos);
-    font-weight: 600;
-    font-size: 15px;
-    padding: 10px 0;
-  }
-
-  /* Una columna en móvil y tableta; tres en escritorio (con dos, la tercera quedaría sola). */
   .rejilla {
     display: grid;
     grid-template-columns: 1fr;
@@ -92,29 +51,55 @@ const visibles = new Set(ultimos.filter((a) => a.id !== excluir).slice(0, MAX).m
 
   .celda {
     display: flex;
+    min-width: 0;
   }
 
   .celda > :global(*) {
     flex: 1;
   }
 
-  @media (min-width: 860px) {
-    .rejilla {
-      grid-template-columns: repeat(3, 1fr);
+  /* Móvil: las dos pequeñas con la imagen más baja. */
+  @media (max-width: 639px) {
+    .celda:not(.principal) :global(.imagen) {
+      height: 150px;
     }
-  }
 
-  /* En una columna, imágenes más bajas para que la sección no se alargue
-     (solo aquí: /blog usa la misma tarjeta con su altura normal). */
-  @media (max-width: 859px) {
-    .rejilla :global(.imagen) {
-      height: 140px;
-    }
-  }
-
-  @media (max-width: 640px) {
     .ultimos {
       padding-block: 32px;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .rejilla {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .principal {
+      grid-column: 1 / -1;
+    }
+
+    .principal :global(.imagen) {
+      min-height: 300px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .rejilla {
+      grid-template-columns: 7fr 5fr;
+      grid-template-rows: auto auto;
+    }
+
+    .principal {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+
+    .principal :global(.imagen) {
+      min-height: 280px;
+    }
+
+    .celda:not(.principal) :global(.imagen) {
+      height: 170px;
     }
   }
 </style>

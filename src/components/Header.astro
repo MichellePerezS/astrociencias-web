@@ -8,6 +8,8 @@
 // - Sin JavaScript no hay botón (lleva `hidden`) y los enlaces se ven en la
 //   cabecera, debajo del logo: siempre accesibles. El script del final activa
 //   el modo menú (`con-menu`) antes de pintar la página.
+// - «Inicio» solo aparece en el menú desplegable: en escritorio (y sin
+//   JavaScript) el logo ya lleva a la portada.
 const enlaces = [
   { texto: "Quiénes somos", href: "/quienes-somos" },
   { texto: "Blog", href: "/blog" },
@@ -54,6 +56,9 @@ const actual = (href: string) =>
     <div class="panel" id="menu-principal">
       <nav aria-label="Principal" class="menu">
         <ul>
+          <li class="inicio">
+            <a href="/" aria-current={ruta === "/" ? "page" : undefined}>Inicio</a>
+          </li>
           {
             enlaces.map((e) => (
               <li>
@@ -160,6 +165,11 @@ const actual = (href: string) =>
     font-family: var(--font-titulos);
     font-weight: 500;
     font-size: 15px;
+  }
+
+  /* «Inicio», solo en el menú desplegable (ver abajo). */
+  .menu .inicio {
+    display: none;
   }
 
   .menu a {
@@ -269,6 +279,10 @@ const actual = (href: string) =>
       flex-direction: column;
       align-items: stretch;
       gap: 0;
+    }
+
+    .con-menu .menu .inicio {
+      display: list-item;
     }
 
     .con-menu .menu li + li {

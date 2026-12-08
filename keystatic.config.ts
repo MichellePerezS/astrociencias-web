@@ -37,7 +37,7 @@ export default config({
 
   ui: {
     brand: { name: "AstroCiencias Ecuador" },
-    navigation: { Contenido: ["blog", "autores", "equipos", "eventos", "revista"], Páginas: ["quienesSomos", "colabora"] },
+    navigation: { Contenido: ["blog", "autores", "equipos", "eventos", "revista"], Páginas: ["inicio", "quienesSomos", "colabora"] },
   },
 
   collections: {
@@ -339,8 +339,29 @@ export default config({
   },
 
   // Páginas de texto. Cada una tiene su colección en src/content.config.ts con el
-  // mismo esquema (quienesSomos, colabora).
+  // mismo esquema (inicio, quienesSomos, colabora).
   singletons: {
+    inicio: singleton({
+      label: "Página de inicio",
+      path: "src/content/paginas/inicio",
+      format: { data: "yaml" },
+      schema: {
+        etiqueta: fields.text({
+          label: "Antetítulo",
+          description: "Línea pequeña en mayúsculas sobre el lema.",
+          validation: { isRequired: true },
+        }),
+        lema: fields.text({ label: "Lema", validation: { isRequired: true } }),
+        texto: fields.text({
+          label: "Texto",
+          description: "Una o dos frases sobre quiénes somos.",
+          multiline: true,
+          validation: { isRequired: true },
+        }),
+        botonPrincipal: enlaceBoton("Botón principal"),
+        botonSecundario: enlaceBoton("Botón secundario"),
+      },
+    }),
     quienesSomos: singleton({
       label: "Quiénes somos",
       path: "src/content/paginas/quienes-somos",

@@ -1,0 +1,160 @@
+---
+// Portada: «Nuestros equipos», una fila compacta con una tarjeta por equipo
+// (colección `equipos`, en su orden): foto o ilustración (IconoEquipo.astro),
+// insignia «Presencial»/«Virtual» y nombre, con enlace a su página.
+// - Desde 600 px: todos en una fila.
+// - Móvil: una lista, con la ilustración a la izquierda.
+import IconoEquipo from "./IconoEquipo.astro";
+import TipoEquipo from "./TipoEquipo.astro";
+import { todosLosEquipos, urlEquipo } from "../lib/equipos";
+
+const equipos = await todosLosEquipos();
+---
+
+{
+  equipos.length > 0 && (
+    <section class="contenedor seccion" aria-labelledby="equipos-portada-titulo">
+      <div class="cabecera-seccion">
+        <div class="titulos">
+          <p class="etiqueta">Equipos</p>
+          <h2 id="equipos-portada-titulo">Nuestros equipos</h2>
+        </div>
+        <a href="/equipos" class="todos">
+          Conoce los equipos<span aria-hidden="true">{" →"}</span>
+        </a>
+      </div>
+
+      <ul class="equipos" style={`--columnas: ${equipos.length}`}>
+        {equipos.map((e) => (
+          <li>
+            <a class="equipo" href={urlEquipo(e)}>
+              <span class="visual" aria-hidden="true">
+                {e.data.foto ? <img src={e.data.foto} alt="" loading="lazy" /> : <IconoEquipo equipo={e.id} class="icono" />}
+              </span>
+              <span class="texto">
+                <TipoEquipo tipo={e.data.tipo} />
+                <span class="nombre">{e.data.nombre}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .seccion {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-block: 40px;
+  }
+
+  .equipos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .equipos > li {
+    display: flex;
+    min-width: 0;
+  }
+
+  .equipo {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px 10px 10px;
+    background: var(--cosmos-2);
+    border: 1px solid var(--linea);
+    border-radius: var(--radius-md);
+    color: var(--texto);
+    text-decoration: none;
+    transition: border-color 0.15s;
+  }
+
+  .equipo:hover {
+    color: var(--texto);
+    border-color: var(--dorado);
+  }
+
+  /* La ilustración (lienzo 4:1, dibujo en el centro) se recorta a lo central. */
+  .visual {
+    flex: none;
+    min-width: 0;
+    width: 96px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--cosmos-3);
+    border-radius: var(--radius-sm);
+  }
+
+  .visual :global(.icono) {
+    flex: none;
+    width: 224px;
+    height: 56px;
+  }
+
+  .visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .texto {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .nombre {
+    font-family: var(--font-titulos);
+    font-weight: 600;
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  /* Desde 600 px: una fila; ilustración arriba y texto debajo. */
+  @media (min-width: 600px) {
+    .equipos {
+      grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .equipo {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      padding: 10px 10px 14px;
+    }
+
+    .visual {
+      width: 100%;
+      height: 72px;
+    }
+
+    .visual :global(.icono) {
+      width: 288px;
+      height: 72px;
+    }
+
+    .texto {
+      padding-inline: 4px;
+    }
+
+    .nombre {
+      font-size: 16px;
+    }
+  }
+</style>

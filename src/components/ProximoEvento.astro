@@ -1,0 +1,264 @@
+---
+// Portada: «Próximo evento» en una tarjeta compacta, como las de /eventos
+// (TarjetaEvento.astro): bloque de fecha a la izquierda, área, título, lugar o
+// «En línea» y un botón: «Inscribirme» si hay inscripción o, si ya terminó,
+// «Ver la grabación» (si no hay ninguno de los dos, «Ver el evento»). Si no
+// queda ningún evento próximo, «Último evento» con el más reciente ya
+// terminado (con preferencia por los que tienen grabación).
+//
+// Se incluyen varios candidatos (src/lib/portada.ts) y src/scripts/vigencia.ts
+// elige en el navegador con la hora actual: el primer próximo que no ha
+// terminado o, si no hay, el pasado más reciente (mejor con grabación), y
+// cambia el título y el botón (`data-modo`). Sin JavaScript se ve lo elegido
+// al compilar.
+import { candidatosEvento } from "../lib/portada";
+import { MODALIDADES, bloqueFecha, dondeEs, finDe, hora, inicioDe, urlEvento } from "../lib/eventos";
+
+const { candidatos, elegido, esProximo } = await candidatosEvento();
+const modo = esProximo ? "proximo" : "pasado";
+---
+
+{
+  elegido && (
+    <section class="contenedor seccion" aria-labelledby="evento-portada-titulo" data-portada-eventos>
+      <div class="cabecera-seccion">
+        <div class="titulos">
+          <p class="etiqueta">Eventos</p>
+          <h2 id="evento-portada-titulo">
+            <span data-modo="proximo" hidden={modo !== "proximo"}>Próximo evento</span>
+            <span data-modo="pasado" hidden={modo !== "pasado"}>Último evento</span>
+          </h2>
+        </div>
+        <a href="/eventos" class="todos">
+          Ver todos los eventos<span aria-hidden="true">{" →"}</span>
+        </a>
+      </div>
+
+      {candidatos.map((e) => {
+        const { titulo, area, modalidad, video, inscripcion } = e.data;
+        const inicio = inicioDe(e);
+        const f = bloqueFecha(inicio);
+        const lugar = modalidad === "en-linea" ? null : dondeEs(e);
+        return (
+          <article
+            class="tarjeta"
+            data-candidato
+            data-inicio={inicio.toISOString()}
+            data-fin={finDe(e).toISOString()}
+            data-video={video ? "si" : undefined}
+            hidden={e !== elegido}
+          >
+            <time class="fecha" datetime={inicio.toISOString()}>
+              <span class="semana">{f.semana}</span>
+              <span class="dia">{f.dia}</span>
+              <span class="mes">
+                {f.mes} {f.anio}
+              </span>
+              <span class="hora">{hora(inicio)}</span>
+            </time>
+            <div class="cuerpo">
+              <span class="area">{area}</span>
+              <h3>
+                <a href={urlEvento(e)}>{titulo}</a>
+              </h3>
+              <p class="donde">
+                <span class:list={["modalidad", modalidad]}>{MODALIDADES[modalidad]}</span>
+                {lugar && <span>{lugar}</span>}
+              </p>
+            </div>
+            <div class="accion" data-modo="proximo" hidden={modo !== "proximo"}>
+              {inscripcion ? (
+                <a href={inscripcion} class="boton boton-principal" target="_blank" rel="noopener noreferrer">
+                  Inscribirme<span aria-hidden="true">{" ↗"}</span>
+                  <span class="oculto"> (se abre en una pestaña nueva)</span>
+                </a>
+              ) : (
+                <a href={urlEvento(e)} class="boton boton-secundario">
+                  Ver el evento
+                </a>
+              )}
+            </div>
+            <div class="accion" data-modo="pasado" hidden={modo !== "pasado"}>
+              {video ? (
+                <a href={video} class="boton boton-principal" target="_blank" rel="noopener noreferrer">
+                  Ver la grabación<span aria-hidden="true">{" ↗"}</span>
+                  <span class="oculto"> (se abre en una pestaña nueva)</span>
+                </a>
+              ) : (
+                <a href={urlEvento(e)} class="boton boton-secundario">
+                  Ver el evento
+                </a>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </section>
+  )
+}
+
+<style>
+  .seccion {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-block: 56px 24px;
+  }
+
+  /* Como las tarjetas de /eventos: fecha | texto | botón (debajo en móvil). */
+  .tarjeta {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    background: var(--cosmos-2);
+    border: 1px solid var(--linea);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .fecha {
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 14px 8px;
+    background: var(--cosmos-3);
+    border-right: 1px solid var(--linea);
+    font-family: var(--font-mono);
+    text-align: center;
+  }
+
+  .semana,
+  .mes {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--dorado);
+  }
+
+  .dia {
+    font-family: var(--font-titulos);
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1;
+    color: var(--texto);
+  }
+
+  .hora {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--texto-suave);
+  }
+
+  .cuerpo {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: 16px 18px 8px;
+    min-width: 0;
+  }
+
+  .area {
+    font-family: var(--font-texto);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dorado);
+  }
+
+  h3 {
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+
+  h3 a {
+    color: var(--texto);
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    color: var(--azul-hover);
+  }
+
+  .donde {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    font-size: 14px;
+    color: var(--texto-suave);
+  }
+
+  .modalidad {
+    font-family: var(--font-texto);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radius-sm);
+    padding: 2px 6px;
+    color: var(--azul);
+  }
+
+  .accion {
+    display: flex;
+    align-items: center;
+    padding: 8px 18px 16px;
+  }
+
+  .accion .boton {
+    padding-block: 10px;
+  }
+
+  .accion .boton-secundario {
+    padding-block: 9px;
+  }
+
+  @media (max-width: 479px) {
+    .accion .boton {
+      flex: 1;
+      text-align: center;
+    }
+  }
+
+  /* Desde 720 px, el botón va a la derecha, en la misma fila. */
+  @media (min-width: 720px) {
+    .tarjeta {
+      grid-template-columns: 92px minmax(0, 1fr) auto;
+    }
+
+    .fecha {
+      grid-row: auto;
+    }
+
+    .cuerpo {
+      padding: 16px 20px;
+    }
+
+    .accion {
+      padding: 16px 24px 16px 8px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .seccion {
+      padding-block: 40px 8px;
+    }
+  }
+
+  .oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>
