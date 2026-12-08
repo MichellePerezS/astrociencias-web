@@ -165,7 +165,8 @@ a:hover {
 }
 
 /* Cabecera de las secciones de la portada: antetítulo y título a la izquierda,
-   enlace «Ver todos…» a la derecha (debajo si no cabe). */
+   enlace «Ver todos…» a la derecha; por debajo de 768 px, el enlace va bajo el
+   título para que nunca se salga de la pantalla. */
 .cabecera-seccion {
   display: flex;
   flex-wrap: wrap;
@@ -196,4 +197,16 @@ a:hover {
   font-weight: 600;
   font-size: 15px;
   padding: 10px 0;
+}
+
+@media (max-width: 767px) {
+  .cabecera-seccion {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .cabecera-seccion .todos {
+    padding: 6px 0;
+  }
 }
