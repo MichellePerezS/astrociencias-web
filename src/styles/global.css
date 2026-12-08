@@ -197,6 +197,14 @@ a:hover {
   font-weight: 600;
   font-size: 15px;
   padding: 10px 0;
+  /* Sin subrayado; aparece al pasar el ratón o con el foco del teclado. */
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.cabecera-seccion .todos:hover,
+.cabecera-seccion .todos:focus-visible {
+  text-decoration: underline;
 }
 
 @media (max-width: 767px) {
